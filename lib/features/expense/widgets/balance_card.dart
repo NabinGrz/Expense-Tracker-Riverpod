@@ -8,6 +8,7 @@ import 'package:expense_tracker_flutter/features/expense/widgets/balance_update_
 import 'package:expense_tracker_flutter/features/settings/controller/settings_controller.dart';
 import 'package:expense_tracker_flutter/helper/expense_query_helper.dart';
 import 'package:expense_tracker_flutter/helper/firebase_query_handler.dart';
+import 'package:expense_tracker_flutter/utils/expense_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
@@ -18,7 +19,6 @@ import 'package:rxdart/rxdart.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../models/expense_model.dart';
-import '../../../utils/expense_utils.dart';
 
 class BalanceCard extends ConsumerStatefulWidget {
   final BehaviorSubject<List<Expense>> sortedExpenseSubject;
@@ -259,39 +259,29 @@ class _BalanceCardState extends ConsumerState<BalanceCard>
                         return expense;
                       }).toList();
 
-                      final billingStartDay =
-                          ref
-                              .watch(settingsControllerProvider)
-                              .value
-                              ?.billingStartDay ??
-                          7;
+                      final settings =
+                          ref.watch(settingsControllerProvider).value;
+                      final billingStartDay = settings?.billingStartDay ?? 7;
+                      final billingEndDay = settings?.billingEndDay;
                       final cycle = ExpenseUtils.getNepaliBillingCycle(
                         startDay: billingStartDay,
+                        endDay: billingEndDay,
                       );
-                      final total =
-                          expenses
-                              .where((element) {
-                                final expenseDateEnglish = DateTime.parse(
-                                  element.createAt,
-                                );
-                                final expenseDateNepali = expenseDateEnglish
-                                    .toNepaliDateTime();
-                                final isWithinCycle =
-                                    expenseDateNepali.compareTo(
-                                          cycle.start,
-                                        ) >=
-                                        0 &&
-                                    expenseDateNepali.compareTo(cycle.end) < 0;
-                                final category = element.category
-                                    .toLowerCase()
-                                    .trim();
-                                final isSaving =
-                                    category == 'saving' ||
-                                    category == 'savings';
-                                return isWithinCycle && !isSaving;
-                              })
-                              .map((e) => e.amount)
-                              .sum();
+
+                      final total = expenses.where((element) {
+                        final expenseDateEnglish =
+                            DateTime.parse(element.createAt);
+                        final expenseDateNepali =
+                            expenseDateEnglish.toNepaliDateTime();
+                        final isWithinCycle =
+                            expenseDateNepali.compareTo(cycle.start) >= 0 &&
+                                expenseDateNepali.compareTo(cycle.end) < 0;
+                        final category =
+                            element.category.toLowerCase().trim();
+                        final isSaving =
+                            category == 'saving' || category == 'savings';
+                        return isWithinCycle && !isSaving;
+                      }).map((e) => e.amount).sum();
 
                       return Expanded(
                         child: Row(

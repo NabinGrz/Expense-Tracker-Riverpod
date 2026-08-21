@@ -3,6 +3,7 @@ import 'package:expense_tracker_flutter/constants/app_strings.dart';
 import 'package:expense_tracker_flutter/extension/num_extension.dart';
 import 'package:expense_tracker_flutter/extension/sizebox_extension.dart';
 import 'package:expense_tracker_flutter/extension/string_extension.dart';
+import 'package:expense_tracker_flutter/features/expense/screen/salary_cycle_tracker_screen.dart';
 import 'package:expense_tracker_flutter/features/savings/screen/savings_screen.dart';
 import 'package:expense_tracker_flutter/features/settings/controller/settings_controller.dart';
 import 'package:expense_tracker_flutter/features/settings/service/app_icon_service.dart';
@@ -267,10 +268,32 @@ class SettingsScreen extends ConsumerWidget {
             20.hGap,
             _buildAppIconSection(context, ref),
             20.hGap,
-            _buildSectionHeader(context, "Billing Preferences"),
+            _buildSectionHeader(context, "Billing & Salary Cycle"),
             _buildSettingCard(
               context,
-              title: "Billing Cycle Start Day",
+              title: "Salary Cycle Tracker",
+              subtitle:
+                  "View Nepali month cycles, frequent expenses, and analytics",
+              icon: Icons.insights_rounded,
+              iconColor: Colors.teal,
+              trailing: Icon(
+                Icons.arrow_forward_ios_rounded,
+                size: 16,
+                color: isDark ? Colors.grey[400] : Colors.grey,
+              ),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const SalaryCycleTrackerScreen(),
+                  ),
+                );
+              },
+            ),
+            12.hGap,
+            _buildSettingCard(
+              context,
+              title: "Cycle Start Day",
               subtitle:
                   "Starts on the ${state.billingStartDay}${_getDaySuffix(state.billingStartDay)} of each Nepali month",
               icon: Icons.calendar_today_rounded,
@@ -305,7 +328,7 @@ class SettingsScreen extends ConsumerWidget {
                         (day) => DropdownMenuItem(
                           value: day,
                           child: Text(
-                            "$day",
+                            "Day $day",
                             style: const TextStyle(fontWeight: FontWeight.w600),
                           ),
                         ),
@@ -317,6 +340,66 @@ class SettingsScreen extends ConsumerWidget {
                           .read(settingsControllerProvider.notifier)
                           .updateBillingStartDay(newDay);
                     }
+                  },
+                ),
+              ),
+            ),
+            12.hGap,
+            _buildSettingCard(
+              context,
+              title: "Cycle End Day",
+              subtitle: state.billingEndDay == null
+                  ? "Auto (Day before next cycle start)"
+                  : "Ends on the ${state.billingEndDay}${_getDaySuffix(state.billingEndDay!)} of Nepali month",
+              icon: Icons.event_available_rounded,
+              iconColor: Colors.purpleAccent,
+              trailing: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: isDark ? Colors.grey[800] : Colors.grey[100],
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: isDark ? Colors.grey[700]! : Colors.grey[300]!,
+                  ),
+                ),
+                child: DropdownButton<int?>(
+                  value: state.billingEndDay,
+                  underline: const SizedBox(),
+                  isDense: true,
+                  dropdownColor: theme.cardColor,
+                  icon: Icon(
+                    Icons.arrow_drop_down_rounded,
+                    color: isDark ? Colors.white : Colors.black87,
+                  ),
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    color: isDark ? Colors.white : Colors.black87,
+                  ),
+                  items: [
+                    const DropdownMenuItem<int?>(
+                      value: null,
+                      child: Text(
+                        "Auto",
+                        style: TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                    ...List.generate(32, (index) => index + 1).map(
+                      (day) => DropdownMenuItem<int?>(
+                        value: day,
+                        child: Text(
+                          "Day $day",
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                    ),
+                  ],
+                  onChanged: (newDay) {
+                    ref
+                        .read(settingsControllerProvider.notifier)
+                        .updateBillingEndDay(newDay);
                   },
                 ),
               ),
@@ -396,6 +479,28 @@ class SettingsScreen extends ConsumerWidget {
                   },
                 ),
               ),
+            ),
+            12.hGap,
+            _buildSettingCard(
+              context,
+              title: "Excluded Living Cost Categories",
+              subtitle: state.excludedCategories.isEmpty
+                  ? "None excluded (all counted in frequent expenses)"
+                  : "${state.excludedCategories.length} excluded (${state.excludedCategories.map((c) => c.capitalize()).join(', ')})",
+              icon: Icons.filter_alt_outlined,
+              iconColor: Colors.orangeAccent,
+              trailing: Icon(
+                Icons.arrow_forward_ios_rounded,
+                size: 16,
+                color: isDark ? Colors.grey[400] : Colors.grey,
+              ),
+              onTap: () {
+                _showExcludedCategoriesDialog(
+                  context,
+                  ref,
+                  state.excludedCategories,
+                );
+              },
             ),
             20.hGap,
             _buildSectionHeader(context, "Savings & Goals"),
@@ -615,6 +720,131 @@ class SettingsScreen extends ConsumerWidget {
           letterSpacing: 1.2,
         ),
       ),
+    );
+  }
+
+  void _showExcludedCategoriesDialog(
+    BuildContext context,
+    WidgetRef ref,
+    List<String> currentExcluded,
+  ) {
+    final selectedSet = Set<String>.from(currentExcluded);
+
+    showDialog(
+      context: context,
+      builder: (context) {
+        final isDark = Theme.of(context).brightness == Brightness.dark;
+        return StatefulBuilder(
+          builder: (context, setState) {
+            return CustomInputDialog(
+              title: "Excluded Categories",
+              primaryButtonText: "Save Preferences",
+              onPrimaryPressed: () async {
+                await ref
+                    .read(settingsControllerProvider.notifier)
+                    .updateExcludedCategories(selectedSet.toList());
+                if (context.mounted) {
+                  Navigator.pop(context);
+                  showSnackBar(
+                    message: "Excluded living cost categories updated!",
+                    type: SnackBarTypes.Success,
+                  );
+                }
+              },
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    "Select categories to exclude from recurring/frequent living expense totals (e.g. rent, one-off purchases).",
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: isDark ? Colors.grey[400] : Colors.grey[600],
+                    ),
+                  ),
+                  12.hGap,
+                  ...SettingsScreen.availableCategories.map((cat) {
+                    final isExcluded = selectedSet.contains(cat);
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: InkWell(
+                        onTap: () {
+                          setState(() {
+                            if (isExcluded) {
+                              selectedSet.remove(cat);
+                            } else {
+                              selectedSet.add(cat);
+                            }
+                          });
+                        },
+                        borderRadius: BorderRadius.circular(12),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 10,
+                          ),
+                          decoration: BoxDecoration(
+                            color: isExcluded
+                                ? (isDark
+                                    ? Colors.orange.withValues(alpha: 0.15)
+                                    : const Color(0xffFFF7ED))
+                                : (isDark
+                                    ? const Color(0xff1E293B)
+                                    : const Color(0xffF8FAFC)),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: isExcluded
+                                  ? Colors.orangeAccent
+                                  : (isDark
+                                      ? const Color(0xff334155)
+                                      : const Color(0xffE2E8F0)),
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              Image.asset(
+                                cat.getIconPathByCategory,
+                                height: 22,
+                                width: 22,
+                              ),
+                              10.wGap,
+                              Expanded(
+                                child: Text(
+                                  cat.capitalize(),
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                    color: isExcluded
+                                        ? Colors.orangeAccent
+                                        : (isDark
+                                            ? Colors.white
+                                            : Colors.black87),
+                                  ),
+                                ),
+                              ),
+                              Icon(
+                                isExcluded
+                                    ? Icons.check_box_rounded
+                                    : Icons.check_box_outline_blank_rounded,
+                                color: isExcluded
+                                    ? Colors.orangeAccent
+                                    : (isDark
+                                        ? Colors.grey[500]
+                                        : Colors.grey[400]),
+                                size: 22,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  }),
+                ],
+              ),
+            );
+          },
+        );
+      },
     );
   }
 

@@ -11,36 +11,47 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class SettingsState {
   final int billingStartDay;
+  final int? billingEndDay;
   final int restaurantLimit;
   final ThemeMode themeMode;
   final Map<String, int> categoryLimits;
   final int accentColorValue;
   final bool defaultIsCash;
+  final List<String> excludedCategories;
 
   SettingsState({
     required this.billingStartDay,
+    this.billingEndDay,
     required this.restaurantLimit,
     required this.themeMode,
     required this.categoryLimits,
     required this.accentColorValue,
     required this.defaultIsCash,
+    required this.excludedCategories,
   });
 
   SettingsState copyWith({
     int? billingStartDay,
+    int? billingEndDay,
+    bool clearBillingEndDay = false,
     int? restaurantLimit,
     ThemeMode? themeMode,
     Map<String, int>? categoryLimits,
     int? accentColorValue,
     bool? defaultIsCash,
+    List<String>? excludedCategories,
   }) {
     return SettingsState(
       billingStartDay: billingStartDay ?? this.billingStartDay,
+      billingEndDay: clearBillingEndDay
+          ? null
+          : (billingEndDay ?? this.billingEndDay),
       restaurantLimit: restaurantLimit ?? this.restaurantLimit,
       themeMode: themeMode ?? this.themeMode,
       categoryLimits: categoryLimits ?? this.categoryLimits,
       accentColorValue: accentColorValue ?? this.accentColorValue,
       defaultIsCash: defaultIsCash ?? this.defaultIsCash,
+      excludedCategories: excludedCategories ?? this.excludedCategories,
     );
   }
 }
@@ -52,11 +63,13 @@ final settingsControllerProvider =
 
 class SettingsController extends AsyncNotifier<SettingsState> {
   static const String _billingStartDayKey = 'billing_start_day';
+  static const String _billingEndDayKey = 'billing_end_day';
   static const String _restaurantLimitKey = 'restaurant_limit';
   static const String _themeModeKey = 'theme_mode';
   static const String _categoryLimitsKey = 'category_limits';
   static const String _accentColorKey = 'accent_color';
   static const String _defaultPaymentMethodKey = 'default_payment_method';
+  static const String _excludedCategoriesKey = 'excluded_categories';
 
   StreamSubscription? _settingsSubscription;
 
@@ -64,10 +77,12 @@ class SettingsController extends AsyncNotifier<SettingsState> {
   Future<SettingsState> build() async {
     final prefs = await SharedPreferences.getInstance();
     final billingStartDay = prefs.getInt(_billingStartDayKey) ?? 7;
+    final billingEndDay = prefs.getInt(_billingEndDayKey);
     final restaurantLimit = prefs.getInt(_restaurantLimitKey) ?? 4000;
     final themeModeIndex = prefs.getInt(_themeModeKey) ?? 0;
     final accentColorVal = prefs.getInt(_accentColorKey) ?? 0xff428a78;
     final defaultIsCash = prefs.getBool(_defaultPaymentMethodKey) ?? true;
+    final excludedCategories = prefs.getStringList(_excludedCategoriesKey) ?? [];
 
     AppColor.primary = Color(accentColorVal);
 
@@ -85,11 +100,13 @@ class SettingsController extends AsyncNotifier<SettingsState> {
 
     final initialState = SettingsState(
       billingStartDay: billingStartDay,
+      billingEndDay: billingEndDay,
       restaurantLimit: initialCategoryLimits['restaurant/cafe'] ?? restaurantLimit,
       themeMode: ThemeMode.values[themeModeIndex],
       categoryLimits: initialCategoryLimits,
       accentColorValue: accentColorVal,
       defaultIsCash: defaultIsCash,
+      excludedCategories: excludedCategories,
     );
 
     // Listen to real-time updates from Firebase Firestore
@@ -115,6 +132,10 @@ class SettingsController extends AsyncNotifier<SettingsState> {
               (data['billing_start_day'] as num?)?.toInt() ??
                   current?.billingStartDay ??
                   7;
+
+          final billingEndDay =
+              (data['billing_end_day'] as num?)?.toInt() ??
+                  current?.billingEndDay;
 
           final rawThemeIndex = (data['theme_mode'] as num?)?.toInt();
           final themeMode = rawThemeIndex != null
@@ -147,27 +168,74 @@ class SettingsController extends AsyncNotifier<SettingsState> {
               current?.defaultIsCash ??
               true;
 
+          List<String> excludedCategories = [];
+          if (data['excluded_categories'] != null) {
+            excludedCategories = List<String>.from(data['excluded_categories'] as List);
+          } else if (current != null) {
+            excludedCategories = List<String>.from(current.excludedCategories);
+          }
+
           final newState = SettingsState(
             billingStartDay: billingStartDay,
+            billingEndDay: billingEndDay,
             restaurantLimit: categoryLimits['restaurant/cafe'] ?? 4000,
             themeMode: themeMode,
             categoryLimits: categoryLimits,
             accentColorValue: accentColorVal,
             defaultIsCash: defaultIsCash,
+            excludedCategories: excludedCategories,
           );
 
           // Update local SharedPreferences cache
           final prefs = await SharedPreferences.getInstance();
           await prefs.setInt(_billingStartDayKey, billingStartDay);
+          if (billingEndDay != null) {
+            await prefs.setInt(_billingEndDayKey, billingEndDay);
+          } else {
+            await prefs.remove(_billingEndDayKey);
+          }
           await prefs.setInt(_themeModeKey, themeMode.index);
           await prefs.setInt(_accentColorKey, accentColorVal);
           await prefs.setBool(_defaultPaymentMethodKey, defaultIsCash);
+          await prefs.setStringList(_excludedCategoriesKey, excludedCategories);
           await prefs.setString(_categoryLimitsKey, jsonEncode(categoryLimits));
 
           state = AsyncValue.data(newState);
         }
       });
     }
+  }
+
+  Future<void> updateExcludedCategories(List<String> categories) async {
+    try {
+      final docRef = FirebaseQueryHelper.firebaseFireStore
+          .collection(FirebaseConstants.settingsCollection)
+          .doc(FirebaseConstants.settingsDocID);
+
+      await docRef.set({'excluded_categories': categories}, SetOptions(merge: true));
+
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList(_excludedCategoriesKey, categories);
+
+      if (state.value != null) {
+        state = AsyncValue.data(
+          state.value!.copyWith(excludedCategories: categories),
+        );
+      }
+    } catch (e, st) {
+      state = AsyncValue.error(e, st);
+    }
+  }
+
+  Future<void> toggleExcludedCategory(String category) async {
+    final current = state.value?.excludedCategories ?? [];
+    final updated = List<String>.from(current);
+    if (updated.contains(category)) {
+      updated.remove(category);
+    } else {
+      updated.add(category);
+    }
+    await updateExcludedCategories(updated);
   }
 
   Future<void> updateDefaultPaymentMethod(bool isCash) async {
@@ -221,6 +289,96 @@ class SettingsController extends AsyncNotifier<SettingsState> {
           .doc(FirebaseConstants.settingsDocID);
 
       await docRef.set({'billing_start_day': day}, SetOptions(merge: true));
+
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setInt(_billingStartDayKey, day);
+
+      if (state.value != null) {
+        state = AsyncValue.data(
+          state.value!.copyWith(billingStartDay: day),
+        );
+      }
+    } catch (e, st) {
+      state = AsyncValue.error(e, st);
+    }
+  }
+
+  Future<void> updateBillingEndDay(int? day) async {
+    try {
+      final docRef = FirebaseQueryHelper.firebaseFireStore
+          .collection(FirebaseConstants.settingsCollection)
+          .doc(FirebaseConstants.settingsDocID);
+
+      if (day != null) {
+        await docRef.set({'billing_end_day': day}, SetOptions(merge: true));
+      } else {
+        try {
+          await docRef.update({'billing_end_day': FieldValue.delete()});
+        } catch (_) {
+          await docRef.set({'billing_end_day': null}, SetOptions(merge: true));
+        }
+      }
+
+      final prefs = await SharedPreferences.getInstance();
+      if (day != null) {
+        await prefs.setInt(_billingEndDayKey, day);
+      } else {
+        await prefs.remove(_billingEndDayKey);
+      }
+
+      if (state.value != null) {
+        state = AsyncValue.data(
+          day != null
+              ? state.value!.copyWith(billingEndDay: day)
+              : state.value!.copyWith(clearBillingEndDay: true),
+        );
+      }
+    } catch (e, st) {
+      state = AsyncValue.error(e, st);
+    }
+  }
+
+  Future<void> updateBillingCycleDays({
+    required int startDay,
+    int? endDay,
+  }) async {
+    try {
+      final docRef = FirebaseQueryHelper.firebaseFireStore
+          .collection(FirebaseConstants.settingsCollection)
+          .doc(FirebaseConstants.settingsDocID);
+
+      final data = <String, dynamic>{
+        'billing_start_day': startDay,
+      };
+      if (endDay != null) {
+        data['billing_end_day'] = endDay;
+      } else {
+        data['billing_end_day'] = FieldValue.delete();
+      }
+
+      await docRef.set(data, SetOptions(merge: true));
+
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setInt(_billingStartDayKey, startDay);
+      if (endDay != null) {
+        await prefs.setInt(_billingEndDayKey, endDay);
+      } else {
+        await prefs.remove(_billingEndDayKey);
+      }
+
+      if (state.value != null) {
+        state = AsyncValue.data(
+          endDay != null
+              ? state.value!.copyWith(
+                  billingStartDay: startDay,
+                  billingEndDay: endDay,
+                )
+              : state.value!.copyWith(
+                  billingStartDay: startDay,
+                  clearBillingEndDay: true,
+                ),
+        );
+      }
     } catch (e, st) {
       state = AsyncValue.error(e, st);
     }

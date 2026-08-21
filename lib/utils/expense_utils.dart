@@ -25,19 +25,62 @@ class ExpenseUtils {
     });
   }
 
-  static DateRange getNepaliBillingCycle({int startDay = 7}) {
+  static DateRange getNepaliBillingCycle({int startDay = 7, int? endDay}) {
     final now = NepaliDateTime.now();
-    // Cycle starts on the [startDay] of the relevant month
+    if (endDay != null && endDay >= startDay) {
+      return getNepaliBillingCycleForMonth(
+        year: now.year,
+        month: now.month,
+        startDay: startDay,
+        endDay: endDay,
+      );
+    }
+
     if (now.day >= startDay) {
-      return DateRange(
-        start: NepaliDateTime(now.year, now.month, startDay),
-        end: NepaliDateTime(now.year, now.month + 1, startDay),
+      return getNepaliBillingCycleForMonth(
+        year: now.year,
+        month: now.month,
+        startDay: startDay,
+        endDay: endDay,
       );
     } else {
-      return DateRange(
-        start: NepaliDateTime(now.year, now.month - 1, startDay),
-        end: NepaliDateTime(now.year, now.month, startDay),
+      final prevMonth = now.month == 1 ? 12 : now.month - 1;
+      final prevYear = now.month == 1 ? now.year - 1 : now.year;
+      return getNepaliBillingCycleForMonth(
+        year: prevYear,
+        month: prevMonth,
+        startDay: startDay,
+        endDay: endDay,
       );
+    }
+  }
+
+  static DateRange getNepaliBillingCycleForMonth({
+    required int year,
+    required int month,
+    int startDay = 7,
+    int? endDay,
+  }) {
+    final start = NepaliDateTime(year, month, startDay);
+    if (endDay != null) {
+      if (endDay >= startDay) {
+        // Same month (e.g. 1st to 30th)
+        final nextDay =
+            NepaliDateTime(year, month, endDay).add(const Duration(days: 1));
+        return DateRange(start: start, end: nextDay);
+      } else {
+        // Spans across months (e.g. 7th of this month to 6th of next month)
+        final nextMonth = month == 12 ? 1 : month + 1;
+        final nextYear = month == 12 ? year + 1 : year;
+        final nextDay = NepaliDateTime(nextYear, nextMonth, endDay)
+            .add(const Duration(days: 1));
+        return DateRange(start: start, end: nextDay);
+      }
+    } else {
+      final nextMonth = month == 12 ? 1 : month + 1;
+      final nextYear = month == 12 ? year + 1 : year;
+      final end = NepaliDateTime(nextYear, nextMonth, startDay);
+      return DateRange(start: start, end: end);
     }
   }
 }
@@ -48,4 +91,7 @@ class DateRange {
   DateRange({required this.start, required this.end});
 
   NepaliDateTime get displayEnd => end.subtract(const Duration(days: 1));
+
+  String get displayCycleText =>
+      "${NepaliDateFormat('MMMM d').format(start)} – ${NepaliDateFormat('MMMM d, y').format(displayEnd)}";
 }

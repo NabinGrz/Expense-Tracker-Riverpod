@@ -30,6 +30,7 @@ class RestaurantAlertBanner extends ConsumerWidget {
         final expenses = _parseExpenses(snapshot.data!);
         final cycle = ExpenseUtils.getNepaliBillingCycle(
           startDay: billingStartDay,
+          endDay: settingsState?.billingEndDay,
         );
         final totalSpend = _calculateTotalSpend(expenses, cycle);
 
