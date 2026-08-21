@@ -18,6 +18,7 @@ class SettingsState {
   final int accentColorValue;
   final bool defaultIsCash;
   final List<String> excludedCategories;
+  final List<String> excludedExpenseIds;
 
   SettingsState({
     required this.billingStartDay,
@@ -28,6 +29,7 @@ class SettingsState {
     required this.accentColorValue,
     required this.defaultIsCash,
     required this.excludedCategories,
+    this.excludedExpenseIds = const [],
   });
 
   SettingsState copyWith({
@@ -40,6 +42,7 @@ class SettingsState {
     int? accentColorValue,
     bool? defaultIsCash,
     List<String>? excludedCategories,
+    List<String>? excludedExpenseIds,
   }) {
     return SettingsState(
       billingStartDay: billingStartDay ?? this.billingStartDay,
@@ -52,6 +55,7 @@ class SettingsState {
       accentColorValue: accentColorValue ?? this.accentColorValue,
       defaultIsCash: defaultIsCash ?? this.defaultIsCash,
       excludedCategories: excludedCategories ?? this.excludedCategories,
+      excludedExpenseIds: excludedExpenseIds ?? this.excludedExpenseIds,
     );
   }
 }
@@ -70,6 +74,7 @@ class SettingsController extends AsyncNotifier<SettingsState> {
   static const String _accentColorKey = 'accent_color';
   static const String _defaultPaymentMethodKey = 'default_payment_method';
   static const String _excludedCategoriesKey = 'excluded_categories';
+  static const String _excludedExpenseIdsKey = 'excluded_expense_ids';
 
   StreamSubscription? _settingsSubscription;
 
@@ -83,6 +88,7 @@ class SettingsController extends AsyncNotifier<SettingsState> {
     final accentColorVal = prefs.getInt(_accentColorKey) ?? 0xff428a78;
     final defaultIsCash = prefs.getBool(_defaultPaymentMethodKey) ?? true;
     final excludedCategories = prefs.getStringList(_excludedCategoriesKey) ?? [];
+    final excludedExpenseIds = prefs.getStringList(_excludedExpenseIdsKey) ?? [];
 
     AppColor.primary = Color(accentColorVal);
 
@@ -107,6 +113,7 @@ class SettingsController extends AsyncNotifier<SettingsState> {
       accentColorValue: accentColorVal,
       defaultIsCash: defaultIsCash,
       excludedCategories: excludedCategories,
+      excludedExpenseIds: excludedExpenseIds,
     );
 
     // Listen to real-time updates from Firebase Firestore
@@ -175,6 +182,13 @@ class SettingsController extends AsyncNotifier<SettingsState> {
             excludedCategories = List<String>.from(current.excludedCategories);
           }
 
+          List<String> excludedExpenseIds = [];
+          if (data['excluded_expense_ids'] != null) {
+            excludedExpenseIds = List<String>.from(data['excluded_expense_ids'] as List);
+          } else if (current != null) {
+            excludedExpenseIds = List<String>.from(current.excludedExpenseIds);
+          }
+
           final newState = SettingsState(
             billingStartDay: billingStartDay,
             billingEndDay: billingEndDay,
@@ -184,6 +198,7 @@ class SettingsController extends AsyncNotifier<SettingsState> {
             accentColorValue: accentColorVal,
             defaultIsCash: defaultIsCash,
             excludedCategories: excludedCategories,
+            excludedExpenseIds: excludedExpenseIds,
           );
 
           // Update local SharedPreferences cache
@@ -198,12 +213,45 @@ class SettingsController extends AsyncNotifier<SettingsState> {
           await prefs.setInt(_accentColorKey, accentColorVal);
           await prefs.setBool(_defaultPaymentMethodKey, defaultIsCash);
           await prefs.setStringList(_excludedCategoriesKey, excludedCategories);
+          await prefs.setStringList(_excludedExpenseIdsKey, excludedExpenseIds);
           await prefs.setString(_categoryLimitsKey, jsonEncode(categoryLimits));
 
           state = AsyncValue.data(newState);
         }
       });
     }
+  }
+
+  Future<void> updateExcludedExpenseIds(List<String> ids) async {
+    try {
+      final docRef = FirebaseQueryHelper.firebaseFireStore
+          .collection(FirebaseConstants.settingsCollection)
+          .doc(FirebaseConstants.settingsDocID);
+
+      await docRef.set({'excluded_expense_ids': ids}, SetOptions(merge: true));
+
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList(_excludedExpenseIdsKey, ids);
+
+      if (state.value != null) {
+        state = AsyncValue.data(
+          state.value!.copyWith(excludedExpenseIds: ids),
+        );
+      }
+    } catch (e, st) {
+      state = AsyncValue.error(e, st);
+    }
+  }
+
+  Future<void> toggleExcludedExpenseId(String id) async {
+    final current = state.value?.excludedExpenseIds ?? [];
+    final updated = List<String>.from(current);
+    if (updated.contains(id)) {
+      updated.remove(id);
+    } else {
+      updated.add(id);
+    }
+    await updateExcludedExpenseIds(updated);
   }
 
   Future<void> updateExcludedCategories(List<String> categories) async {

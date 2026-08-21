@@ -6,15 +6,16 @@ import 'package:expense_tracker_flutter/extension/num_extension.dart';
 import 'package:expense_tracker_flutter/extension/sizebox_extension.dart';
 import 'package:expense_tracker_flutter/extension/string_extension.dart';
 import 'package:expense_tracker_flutter/features/expense/provider/nepali_cycle_provider.dart';
+import 'package:expense_tracker_flutter/features/expense/widgets/create_expense_dialog.dart';
 import 'package:expense_tracker_flutter/features/expense/widgets/nepali_month_picker_dialog.dart';
 import 'package:expense_tracker_flutter/features/settings/controller/settings_controller.dart';
 import 'package:expense_tracker_flutter/helper/expense_query_helper.dart';
 import 'package:expense_tracker_flutter/models/expense_model.dart';
-import 'package:expense_tracker_flutter/shared/widget/expense_tile.dart';
 import 'package:expense_tracker_flutter/snackbar/snackbar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:nepali_utils/nepali_utils.dart';
 
 class SalaryCycleTrackerScreen extends ConsumerStatefulWidget {
@@ -28,6 +29,7 @@ class SalaryCycleTrackerScreen extends ConsumerStatefulWidget {
 class _SalaryCycleTrackerScreenState
     extends ConsumerState<SalaryCycleTrackerScreen> {
   Set<String>? _customExcludedCategories;
+  Set<String>? _customExcludedExpenseIds;
 
   @override
   Widget build(BuildContext context) {
@@ -37,10 +39,13 @@ class _SalaryCycleTrackerScreenState
     final settings = ref.watch(settingsControllerProvider).value;
     final billingStartDay = settings?.billingStartDay ?? 7;
     final billingEndDay = settings?.billingEndDay;
-    final defaultExcluded = settings?.excludedCategories ?? [];
+    final defaultExcludedCategories = settings?.excludedCategories ?? [];
+    final defaultExcludedExpenseIds = settings?.excludedExpenseIds ?? [];
 
-    final activeExcluded =
-        _customExcludedCategories ?? Set<String>.from(defaultExcluded);
+    final activeExcludedCategories = _customExcludedCategories ??
+        Set<String>.from(defaultExcludedCategories);
+    final activeExcludedExpenseIds = _customExcludedExpenseIds ??
+        Set<String>.from(defaultExcludedExpenseIds);
 
     final activeCycleState = ref.watch(nepaliCycleProvider);
     final cycle = activeCycleState.getCycle(billingStartDay, billingEndDay);
@@ -62,6 +67,25 @@ class _SalaryCycleTrackerScreenState
         elevation: 0,
         backgroundColor: theme.scaffoldBackgroundColor,
         iconTheme: IconThemeData(color: isDark ? Colors.white : Colors.black87),
+        actions: [
+          IconButton(
+            tooltip: 'Save Current Exclusions',
+            icon: const Icon(Icons.bookmark_added_rounded),
+            onPressed: () async {
+              HapticFeedback.mediumImpact();
+              await ref
+                  .read(settingsControllerProvider.notifier)
+                  .updateExcludedCategories(activeExcludedCategories.toList());
+              await ref
+                  .read(settingsControllerProvider.notifier)
+                  .updateExcludedExpenseIds(activeExcludedExpenseIds.toList());
+              showSnackBar(
+                message: 'Saved category and item exclusions!',
+                type: SnackBarTypes.Success,
+              );
+            },
+          ),
+        ],
       ),
       body: StreamBuilder(
         stream: ExpenseQueryHelper.getExpense(),
@@ -100,15 +124,27 @@ class _SalaryCycleTrackerScreenState
             ..sort((a, b) =>
                 (categoryTotals[b] ?? 0).compareTo(categoryTotals[a] ?? 0));
 
-          final excludedAmount = sortedCategories
-              .where((cat) => activeExcluded.contains(cat))
-              .fold<int>(0, (sum, cat) => sum + (categoryTotals[cat] ?? 0));
+          // Calculate exclusions (combining category exclusion and specific expense exclusion)
+          final excludedExpenses = cycleExpenses.where((exp) {
+            final cat = exp.category.toLowerCase().trim();
+            final id = exp.docId ?? exp.id;
+            return activeExcludedCategories.contains(cat) ||
+                activeExcludedExpenseIds.contains(id);
+          }).toList();
 
+          final excludedAmount = excludedExpenses.map((e) => e.amount).sum();
           final frequentAmount =
               (totalCycleSpend - excludedAmount).clamp(0, totalCycleSpend);
           final frequentPercent = totalCycleSpend > 0
               ? (frequentAmount / totalCycleSpend)
               : 0.0;
+
+          final specificExcludedCount = cycleExpenses.where((exp) {
+            final cat = exp.category.toLowerCase().trim();
+            final id = exp.docId ?? exp.id;
+            return !activeExcludedCategories.contains(cat) &&
+                activeExcludedExpenseIds.contains(id);
+          }).length;
 
           return ListView(
             physics: const BouncingScrollPhysics(),
@@ -116,7 +152,8 @@ class _SalaryCycleTrackerScreenState
             children: [
               // Cycle Selector Card
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 decoration: BoxDecoration(
                   color: theme.cardColor,
                   borderRadius: BorderRadius.circular(20),
@@ -310,8 +347,9 @@ class _SalaryCycleTrackerScreenState
                               'Cycle Total Spend',
                               style: TextStyle(
                                 fontSize: 11,
-                                color:
-                                    isDark ? Colors.grey[400] : Colors.grey[600],
+                                color: isDark
+                                    ? Colors.grey[400]
+                                    : Colors.grey[600],
                               ),
                             ),
                             Text(
@@ -328,11 +366,12 @@ class _SalaryCycleTrackerScreenState
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
                             Text(
-                              'Excluded (${activeExcluded.length} cat)',
+                              'Excluded (${activeExcludedCategories.length} cat, $specificExcludedCount items)',
                               style: TextStyle(
                                 fontSize: 11,
-                                color:
-                                    isDark ? Colors.grey[400] : Colors.grey[600],
+                                color: isDark
+                                    ? Colors.grey[400]
+                                    : Colors.grey[600],
                               ),
                             ),
                             Text(
@@ -353,12 +392,12 @@ class _SalaryCycleTrackerScreenState
 
               20.hGap,
 
-              // Categories Exclusions Header
+              // Categories Exclusions Section
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'CYCLE CATEGORIES (${sortedCategories.length})',
+                    'EXCLUDE CATEGORIES (${sortedCategories.length})',
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
@@ -371,9 +410,14 @@ class _SalaryCycleTrackerScreenState
                       HapticFeedback.mediumImpact();
                       await ref
                           .read(settingsControllerProvider.notifier)
-                          .updateExcludedCategories(activeExcluded.toList());
+                          .updateExcludedCategories(
+                              activeExcludedCategories.toList());
+                      await ref
+                          .read(settingsControllerProvider.notifier)
+                          .updateExcludedExpenseIds(
+                              activeExcludedExpenseIds.toList());
                       showSnackBar(
-                        message: 'Saved default excluded categories!',
+                        message: 'Saved default exclusions!',
                         type: SnackBarTypes.Success,
                       );
                     },
@@ -382,10 +426,9 @@ class _SalaryCycleTrackerScreenState
                 ],
               ),
 
-              // Categories Filter Chips / Tiles
               if (sortedCategories.isEmpty)
                 Container(
-                  padding: const EdgeInsets.all(24),
+                  padding: const EdgeInsets.all(20),
                   alignment: Alignment.center,
                   child: Text(
                     'No expenses recorded in this salary cycle.',
@@ -397,7 +440,7 @@ class _SalaryCycleTrackerScreenState
               else
                 ...sortedCategories.map((cat) {
                   final amount = categoryTotals[cat] ?? 0;
-                  final isExcluded = activeExcluded.contains(cat);
+                  final isCatExcluded = activeExcludedCategories.contains(cat);
 
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 8),
@@ -405,8 +448,9 @@ class _SalaryCycleTrackerScreenState
                       onTap: () {
                         HapticFeedback.selectionClick();
                         setState(() {
-                          final newSet = Set<String>.from(activeExcluded);
-                          if (isExcluded) {
+                          final newSet =
+                              Set<String>.from(activeExcludedCategories);
+                          if (isCatExcluded) {
                             newSet.remove(cat);
                           } else {
                             newSet.add(cat);
@@ -419,7 +463,7 @@ class _SalaryCycleTrackerScreenState
                         padding: const EdgeInsets.symmetric(
                             horizontal: 14, vertical: 12),
                         decoration: BoxDecoration(
-                          color: isExcluded
+                          color: isCatExcluded
                               ? (isDark
                                   ? Colors.grey[900]?.withValues(alpha: 0.5)
                                   : const Color(0xffF1F5F9))
@@ -428,8 +472,10 @@ class _SalaryCycleTrackerScreenState
                                   : Colors.white),
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(
-                            color: isExcluded
-                                ? (isDark ? Colors.grey[800]! : Colors.grey[300]!)
+                            color: isCatExcluded
+                                ? (isDark
+                                    ? Colors.grey[800]!
+                                    : Colors.grey[300]!)
                                 : (isDark
                                     ? const Color(0xff334155)
                                     : const Color(0xffE2E8F0)),
@@ -442,11 +488,11 @@ class _SalaryCycleTrackerScreenState
                               height: 22,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: isExcluded
+                                color: isCatExcluded
                                     ? Colors.transparent
                                     : AppColor.primary,
                                 border: Border.all(
-                                  color: isExcluded
+                                  color: isCatExcluded
                                       ? (isDark
                                           ? Colors.grey[600]!
                                           : Colors.grey[400]!)
@@ -454,7 +500,7 @@ class _SalaryCycleTrackerScreenState
                                   width: 2,
                                 ),
                               ),
-                              child: isExcluded
+                              child: isCatExcluded
                                   ? null
                                   : const Icon(
                                       Icons.check,
@@ -478,21 +524,21 @@ class _SalaryCycleTrackerScreenState
                                     style: TextStyle(
                                       fontSize: 14,
                                       fontWeight: FontWeight.w600,
-                                      color: isExcluded
+                                      color: isCatExcluded
                                           ? (isDark
                                               ? Colors.grey[500]
                                               : Colors.grey[500])
                                           : (isDark
                                               ? Colors.white
                                               : Colors.black87),
-                                      decoration: isExcluded
+                                      decoration: isCatExcluded
                                           ? TextDecoration.lineThrough
                                           : null,
                                     ),
                                   ),
-                                  if (isExcluded)
+                                  if (isCatExcluded)
                                     const Text(
-                                      'Excluded from Frequent Spend',
+                                      'Whole category excluded',
                                       style: TextStyle(
                                         fontSize: 10,
                                         color: Colors.orangeAccent,
@@ -507,7 +553,7 @@ class _SalaryCycleTrackerScreenState
                               style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.bold,
-                                color: isExcluded
+                                color: isCatExcluded
                                     ? (isDark
                                         ? Colors.grey[600]
                                         : Colors.grey[400])
@@ -523,21 +569,282 @@ class _SalaryCycleTrackerScreenState
 
               20.hGap,
 
-              // Individual Expenses in Cycle Header
+              // Individual Expenses in Cycle Header & Checklist
               if (cycleExpenses.isNotEmpty) ...[
-                Text(
-                  'EXPENSES IN THIS CYCLE (${cycleExpenses.length})',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.1,
-                    color: isDark ? Colors.grey[400] : Colors.grey[600],
-                  ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'EXPENSES IN THIS CYCLE (${cycleExpenses.length})',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 1.1,
+                        color: isDark ? Colors.grey[400] : Colors.grey[600],
+                      ),
+                    ),
+                    Text(
+                      'Tap item to exclude one-offs',
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: isDark ? Colors.grey[400] : Colors.grey[600],
+                      ),
+                    ),
+                  ],
                 ),
                 12.hGap,
-                ...cycleExpenses.map(
-                  (exp) => ExpenseTile(expenseData: exp),
-                ),
+                ...cycleExpenses.map((exp) {
+                  final id = exp.docId ?? exp.id;
+                  final cat = exp.category.toLowerCase().trim();
+                  final isCatExcluded = activeExcludedCategories.contains(cat);
+                  final isItemExcluded = activeExcludedExpenseIds.contains(id);
+                  final isExcluded = isCatExcluded || isItemExcluded;
+
+                  final expenseDate = DateTime.parse(exp.createAt);
+
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: InkWell(
+                      onTap: () {
+                        HapticFeedback.selectionClick();
+                        if (isCatExcluded) {
+                          showSnackBar(
+                            message:
+                                '"${cat.capitalize()}" is excluded at category level.',
+                            type: SnackBarTypes.Warning,
+                          );
+                          return;
+                        }
+
+                        setState(() {
+                          final newSet =
+                              Set<String>.from(activeExcludedExpenseIds);
+                          if (isItemExcluded) {
+                            newSet.remove(id);
+                          } else {
+                            newSet.add(id);
+                          }
+                          _customExcludedExpenseIds = newSet;
+                        });
+                      },
+                      onLongPress: () {
+                        HapticFeedback.selectionClick();
+                        showDialog(
+                          context: context,
+                          builder: (context) => CreateUpdateDialog(
+                            isUpdate: true,
+                            expenseData: exp,
+                            isCashPreviously: exp.isCash,
+                            docId: exp.docId ?? "from salary cycle",
+                          ),
+                        );
+                      },
+                      borderRadius: BorderRadius.circular(16),
+                      child: Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: isExcluded
+                              ? (isDark
+                                  ? Colors.grey[900]?.withValues(alpha: 0.4)
+                                  : const Color(0xffF8FAFC))
+                              : (isDark
+                                  ? const Color(0xff1E293B)
+                                  : Colors.white),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: isExcluded
+                                ? (isDark
+                                    ? Colors.grey[800]!
+                                    : const Color(0xffE2E8F0))
+                                : (isDark
+                                    ? const Color(0xff334155)
+                                    : const Color(0xffE2E8F0)),
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            // Exclusion Checkbox
+                            Container(
+                              width: 22,
+                              height: 22,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: isExcluded
+                                    ? (isCatExcluded
+                                        ? Colors.grey.withValues(alpha: 0.3)
+                                        : Colors.transparent)
+                                    : AppColor.primary,
+                                border: Border.all(
+                                  color: isExcluded
+                                      ? (isCatExcluded
+                                          ? Colors.grey
+                                          : Colors.orangeAccent)
+                                      : AppColor.primary,
+                                  width: 2,
+                                ),
+                              ),
+                              child: isExcluded
+                                  ? (isItemExcluded && !isCatExcluded
+                                      ? const Icon(
+                                          Icons.remove,
+                                          size: 14,
+                                          color: Colors.orangeAccent,
+                                        )
+                                      : null)
+                                  : const Icon(
+                                      Icons.check,
+                                      size: 14,
+                                      color: Colors.white,
+                                    ),
+                            ),
+                            12.wGap,
+
+                            // Category Icon
+                            Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: (isDark
+                                        ? Colors.grey[800]
+                                        : const Color(0xffF1F5F9))!
+                                    .withValues(alpha: isExcluded ? 0.4 : 1.0),
+                                shape: BoxShape.circle,
+                              ),
+                              child: Image.asset(
+                                cat.getIconPathByCategory,
+                                height: 22,
+                                width: 22,
+                              ),
+                            ),
+                            12.wGap,
+
+                            // Name, Subtitle, & Date
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    exp.name.isNotEmpty
+                                        ? exp.name.capitalize()
+                                        : cat.capitalize(),
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600,
+                                      color: isExcluded
+                                          ? (isDark
+                                              ? Colors.grey[500]
+                                              : Colors.grey[500])
+                                          : (isDark
+                                              ? Colors.white
+                                              : Colors.black87),
+                                      decoration: isExcluded
+                                          ? TextDecoration.lineThrough
+                                          : null,
+                                    ),
+                                  ),
+                                  4.hGap,
+                                  Row(
+                                    children: [
+                                      Text(
+                                        DateFormat('EEEE, d MMMM').format(expenseDate),
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          color: isDark
+                                              ? Colors.grey[400]
+                                              : Colors.grey[600],
+                                        ),
+                                      ),
+                                      6.wGap,
+                                      Text(
+                                        "•",
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          color: isDark
+                                              ? Colors.grey[600]
+                                              : Colors.grey[400],
+                                        ),
+                                      ),
+                                      6.wGap,
+                                      Text(
+                                        exp.isCash ? "Cash" : "Bank",
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          color: isDark
+                                              ? Colors.grey[400]
+                                              : Colors.grey[600],
+                                        ),
+                                      ),
+                                      if (isItemExcluded && !isCatExcluded) ...[
+                                        6.wGap,
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 6, vertical: 1),
+                                          decoration: BoxDecoration(
+                                            color: Colors.orangeAccent
+                                                .withValues(alpha: 0.15),
+                                            borderRadius:
+                                                BorderRadius.circular(4),
+                                          ),
+                                          child: const Text(
+                                            "One-off Excluded",
+                                            style: TextStyle(
+                                              fontSize: 9,
+                                              fontWeight: FontWeight.w700,
+                                              color: Colors.orangeAccent,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                      if (isCatExcluded) ...[
+                                        6.wGap,
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 6, vertical: 1),
+                                          decoration: BoxDecoration(
+                                            color: Colors.grey
+                                                .withValues(alpha: 0.15),
+                                            borderRadius:
+                                                BorderRadius.circular(4),
+                                          ),
+                                          child: const Text(
+                                            "Cat. Excluded",
+                                            style: TextStyle(
+                                              fontSize: 9,
+                                              fontWeight: FontWeight.w600,
+                                              color: Colors.grey,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+
+                            // Amount
+                            Text(
+                              '-Rs ${exp.amount.toCurrency}',
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
+                                color: isExcluded
+                                    ? (isDark
+                                        ? Colors.grey[600]
+                                        : Colors.grey[400])
+                                    : (isDark
+                                        ? const Color(0xffF87171)
+                                        : const Color(0xffDC2626)),
+                                decoration: isExcluded
+                                    ? TextDecoration.lineThrough
+                                    : null,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                }),
                 30.hGap,
               ],
             ],

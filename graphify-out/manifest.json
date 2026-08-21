@@ -456,8 +456,8 @@
     "semantic_hash": ""
   },
   "lib/features/expense/screen/home_screen.dart": {
-    "mtime": 1787304665.4832387,
-    "seen": 1787309187.6654809,
+    "mtime": 1787311325.9093857,
+    "seen": 1787311800.0073972,
     "ast_hash": "41baecc480424a70548b3bf98e59b3c9",
     "semantic_hash": ""
   },
@@ -474,9 +474,9 @@
     "semantic_hash": ""
   },
   "lib/features/expense/widgets/balance_card.dart": {
-    "mtime": 1786332413.7723224,
-    "seen": 1787309187.665483,
-    "ast_hash": "642c9eb945113ce116b052acb5d9289e",
+    "mtime": 1787311138.1369998,
+    "seen": 1787311800.0074,
+    "ast_hash": "3f424f269593974322d274bccd8522fd",
     "semantic_hash": ""
   },
   "lib/features/expense/widgets/balance_update_dialog.dart": {
@@ -486,9 +486,9 @@
     "semantic_hash": ""
   },
   "lib/features/expense/widgets/category_budget_banner.dart": {
-    "mtime": 1786332413.7726688,
-    "seen": 1787309187.665484,
-    "ast_hash": "1bf5c7fa11486d37bda005384abecf9c",
+    "mtime": 1787311036.535133,
+    "seen": 1787311800.007401,
+    "ast_hash": "fb4dd54e94691e47fb074bffcd6ad3c8",
     "semantic_hash": ""
   },
   "lib/features/expense/widgets/category_expense.dart": {
@@ -534,9 +534,9 @@
     "semantic_hash": ""
   },
   "lib/features/expense/widgets/restaurant_alert_banner.dart": {
-    "mtime": 1786332413.7735457,
-    "seen": 1787309187.6654878,
-    "ast_hash": "6605b7eef5c1872d6b21481e902ad4cb",
+    "mtime": 1787311051.6276357,
+    "seen": 1787311800.0074089,
+    "ast_hash": "15dfeb33340605efd178ea3e66b93056",
     "semantic_hash": ""
   },
   "lib/features/expense/widgets/search_text_field.dart": {
@@ -582,9 +582,9 @@
     "semantic_hash": ""
   },
   "lib/features/filter/widgets/filter_type_widget.dart": {
-    "mtime": 1786332413.7745254,
-    "seen": 1787309187.6654909,
-    "ast_hash": "3ef0e7058b7616b3e740454889e8092f",
+    "mtime": 1787311370.187955,
+    "seen": 1787311800.007414,
+    "ast_hash": "7bfd6fcea12ec0ae386302f31bb02200",
     "semantic_hash": ""
   },
   "lib/features/remote_config/controller/remote_config_controller.dart": {
@@ -624,15 +624,15 @@
     "semantic_hash": ""
   },
   "lib/features/settings/controller/settings_controller.dart": {
-    "mtime": 1787309688.3346343,
-    "seen": 1787309887.666087,
-    "ast_hash": "250405d0b03344117e5f6d40eceb4030",
+    "mtime": 1787310978.5297222,
+    "seen": 1787311800.0074189,
+    "ast_hash": "e46e8f43acbe5db1b8c2294dd3534340",
     "semantic_hash": ""
   },
   "lib/features/settings/screen/settings_screen.dart": {
-    "mtime": 1787309715.3669343,
-    "seen": 1787309887.6660879,
-    "ast_hash": "29ae5ed0646c0fc1cce26d1ef866444d",
+    "mtime": 1787311351.9201071,
+    "seen": 1787311800.0074189,
+    "ast_hash": "38854dc601508607aaa5ef7b9af32c7e",
     "semantic_hash": ""
   },
   "lib/features/settings/service/app_icon_service.dart": {
@@ -750,9 +750,9 @@
     "semantic_hash": ""
   },
   "lib/utils/expense_utils.dart": {
-    "mtime": 1786332413.7773738,
-    "seen": 1787309187.665503,
-    "ast_hash": "1e51b2bd2e97c5b8e9aead1ad0b4e447",
+    "mtime": 1787310937.4946635,
+    "seen": 1787311800.007436,
+    "ast_hash": "6d0d54c1751b66ec09760300266aba1b",
     "semantic_hash": ""
   },
   "linux/flutter/generated_plugin_registrant.cc": {
@@ -1809,6 +1809,42 @@
     "mtime": 1787309555.7965968,
     "seen": 1787309887.66611,
     "ast_hash": "1df4b476977ef9423ee49be8f943ca60",
+    "semantic_hash": ""
+  },
+  "lib/features/expense/provider/nepali_cycle_provider.dart": {
+    "mtime": 1787310992.359122,
+    "seen": 1787311800.007395,
+    "ast_hash": "4595fbf4b7b07373dd266f6a749a83d4",
+    "semantic_hash": ""
+  },
+  "lib/features/expense/screen/salary_cycle_tracker_screen.dart": {
+    "mtime": 1787311581.8470294,
+    "seen": 1787311800.007398,
+    "ast_hash": "4c0eb31db290dc75d0fbae7598a19ce0",
+    "semantic_hash": ""
+  },
+  "lib/features/expense/widgets/category_exclusion_calculator_dialog.dart": {
+    "mtime": 1787310330.719184,
+    "seen": 1787311800.007402,
+    "ast_hash": "7e2744d1a0f051581881f1df7ca43c16",
+    "semantic_hash": ""
+  },
+  "lib/features/expense/widgets/nepali_month_picker_dialog.dart": {
+    "mtime": 1787311063.8311396,
+    "seen": 1787311800.0074081,
+    "ast_hash": "969db2097e0714cbb80ed9ff9edea65b",
+    "semantic_hash": ""
+  },
+  "test/category_exclusion_test.dart": {
+    "mtime": 1787310350.295502,
+    "seen": 1787311800.007443,
+    "ast_hash": "8ec7e1063dabeef21b40751a7b0ec8ee",
+    "semantic_hash": ""
+  },
+  "test/nepali_cycle_test.dart": {
+    "mtime": 1787311067.9749043,
+    "seen": 1787311800.007443,
+    "ast_hash": "24bab173326a6439ac207854f5756256",
     "semantic_hash": ""
   }
 }
