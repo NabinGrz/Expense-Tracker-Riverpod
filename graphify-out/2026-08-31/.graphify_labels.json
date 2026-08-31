@@ -1,0 +1,18 @@
+{
+  "0": "home_screen.dart",
+  "1": "settings_screen.dart",
+  "2": "category_budget_banner.dart",
+  "3": "remote_config_service.dart",
+  "4": "package:hooks_riverpod/hooks_riverpod.dart",
+  "5": "create_update_expense_provider.dart",
+  "6": "GeneratedPluginRegistrant.swift",
+  "7": "expense_entity.dart",
+  "8": "settings_controller.dart",
+  "9": "add_edit_upcoming_dialog.dart",
+  "10": "firebase_constants.dart",
+  "11": "settingsControllerProvider",
+  "12": "settingsControllerProvider",
+  "13": "balance_card.dart",
+  "14": "salary_cycle_tracker_screen.dart",
+  "15": "nepali_cycle_provider.dart"
+}
