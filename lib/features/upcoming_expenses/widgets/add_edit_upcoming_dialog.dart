@@ -13,10 +13,7 @@ import 'package:uuid/uuid.dart';
 class AddEditUpcomingDialog extends ConsumerStatefulWidget {
   final UpcomingExpense? existingExpense;
 
-  const AddEditUpcomingDialog({
-    super.key,
-    this.existingExpense,
-  });
+  const AddEditUpcomingDialog({super.key, this.existingExpense});
 
   @override
   ConsumerState<AddEditUpcomingDialog> createState() =>
@@ -38,10 +35,13 @@ class _AddEditUpcomingDialogState extends ConsumerState<AddEditUpcomingDialog> {
   void initState() {
     super.initState();
     final expense = widget.existingExpense;
-    final defaultIsCash = ref.read(settingsControllerProvider).value?.defaultIsCash ?? true;
+    final defaultIsCash =
+        ref.read(settingsControllerProvider).value?.defaultIsCash ?? true;
     _nameController = TextEditingController(text: expense?.name ?? '');
     _amountController = TextEditingController(
-      text: expense != null && expense.amount > 0 ? expense.amount.toString() : '',
+      text: expense != null && expense.amount > 0
+          ? expense.amount.toString()
+          : '',
     );
     _noteController = TextEditingController(text: expense?.note ?? '');
     _selectedCategory = expense?.category ?? 'food';
@@ -61,7 +61,9 @@ class _AddEditUpcomingDialogState extends ConsumerState<AddEditUpcomingDialog> {
 
     final name = _nameController.text.trim();
     final amount = int.tryParse(_amountController.text.trim()) ?? 0;
-    final note = _noteController.text.trim().isNotEmpty ? _noteController.text.trim() : null;
+    final note = _noteController.text.trim().isNotEmpty
+        ? _noteController.text.trim()
+        : null;
 
     if (_isEditing) {
       final updatedData = {
@@ -154,10 +156,19 @@ class _AddEditUpcomingDialogState extends ConsumerState<AddEditUpcomingDialog> {
             StreamBuilder(
               stream: ExpenseQueryHelper.getExpenseCategory(),
               builder: (context, snapshot) {
-                final rawCategories = snapshot.data?.docs.firstOrNull?.data()['expense_type'] as List?;
+                final rawCategories =
+                    snapshot.data?.docs.firstOrNull?.data()['expense_type']
+                        as List?;
                 final categoriesList = rawCategories != null
                     ? List<String>.from(rawCategories.map((e) => e.toString()))
-                    : <String>['food', 'grocery', 'bills', 'rent', 'utils', 'personal'];
+                    : <String>[
+                        'food',
+                        'grocery',
+                        'bills',
+                        'rent',
+                        'utils',
+                        'personal',
+                      ];
 
                 if (!categoriesList.contains(_selectedCategory)) {
                   categoriesList.insert(0, _selectedCategory);
@@ -168,9 +179,13 @@ class _AddEditUpcomingDialogState extends ConsumerState<AddEditUpcomingDialog> {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
-                      color: isDark ? Colors.grey[700]! : const Color(0xffE5E7EB),
+                      color: isDark
+                          ? Colors.grey[700]!
+                          : const Color(0xffE5E7EB),
                     ),
-                    color: isDark ? const Color(0xff333333) : const Color(0xffF9FAFB),
+                    color: isDark
+                        ? const Color(0xff333333)
+                        : const Color(0xffF9FAFB),
                   ),
                   child: DropdownButtonHideUnderline(
                     child: DropdownButtonFormField<String>(
@@ -237,12 +252,16 @@ class _AddEditUpcomingDialogState extends ConsumerState<AddEditUpcomingDialog> {
                       decoration: BoxDecoration(
                         color: _isCash
                             ? AppColor.primary.withValues(alpha: 0.12)
-                            : (isDark ? const Color(0xff333333) : const Color(0xffF9FAFB)),
+                            : (isDark
+                                  ? const Color(0xff333333)
+                                  : const Color(0xffF9FAFB)),
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(
                           color: _isCash
                               ? AppColor.primary
-                              : (isDark ? Colors.grey[700]! : const Color(0xffE5E7EB)),
+                              : (isDark
+                                    ? Colors.grey[700]!
+                                    : const Color(0xffE5E7EB)),
                           width: _isCash ? 1.5 : 1.0,
                         ),
                       ),
@@ -262,7 +281,9 @@ class _AddEditUpcomingDialogState extends ConsumerState<AddEditUpcomingDialog> {
                               fontWeight: FontWeight.bold,
                               color: _isCash
                                   ? AppColor.primary
-                                  : (isDark ? Colors.grey[300] : Colors.grey[800]),
+                                  : (isDark
+                                        ? Colors.grey[300]
+                                        : Colors.grey[800]),
                             ),
                           ),
                         ],
@@ -284,12 +305,16 @@ class _AddEditUpcomingDialogState extends ConsumerState<AddEditUpcomingDialog> {
                       decoration: BoxDecoration(
                         color: !_isCash
                             ? AppColor.primary.withValues(alpha: 0.12)
-                            : (isDark ? const Color(0xff333333) : const Color(0xffF9FAFB)),
+                            : (isDark
+                                  ? const Color(0xff333333)
+                                  : const Color(0xffF9FAFB)),
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(
                           color: !_isCash
                               ? AppColor.primary
-                              : (isDark ? Colors.grey[700]! : const Color(0xffE5E7EB)),
+                              : (isDark
+                                    ? Colors.grey[700]!
+                                    : const Color(0xffE5E7EB)),
                           width: !_isCash ? 1.5 : 1.0,
                         ),
                       ),
@@ -301,7 +326,9 @@ class _AddEditUpcomingDialogState extends ConsumerState<AddEditUpcomingDialog> {
                             size: 18,
                             color: !_isCash
                                 ? AppColor.primary
-                                : (isDark ? Colors.grey[400] : Colors.grey[600]),
+                                : (isDark
+                                      ? Colors.grey[400]
+                                      : Colors.grey[600]),
                           ),
                           8.wGap,
                           Text(
@@ -311,7 +338,9 @@ class _AddEditUpcomingDialogState extends ConsumerState<AddEditUpcomingDialog> {
                               fontWeight: FontWeight.bold,
                               color: !_isCash
                                   ? AppColor.primary
-                                  : (isDark ? Colors.grey[300] : Colors.grey[800]),
+                                  : (isDark
+                                        ? Colors.grey[300]
+                                        : Colors.grey[800]),
                             ),
                           ),
                         ],

@@ -42,15 +42,19 @@ class _SalaryCycleTrackerScreenState
     final defaultExcludedCategories = settings?.excludedCategories ?? [];
     final defaultExcludedExpenseIds = settings?.excludedExpenseIds ?? [];
 
-    final activeExcludedCategories = _customExcludedCategories ??
+    final activeExcludedCategories =
+        _customExcludedCategories ??
         Set<String>.from(defaultExcludedCategories);
-    final activeExcludedExpenseIds = _customExcludedExpenseIds ??
+    final activeExcludedExpenseIds =
+        _customExcludedExpenseIds ??
         Set<String>.from(defaultExcludedExpenseIds);
 
     final activeCycleState = ref.watch(nepaliCycleProvider);
     final cycle = activeCycleState.getCycle(billingStartDay, billingEndDay);
-    final isCurrentCycle =
-        activeCycleState.isCurrent(billingStartDay, billingEndDay);
+    final isCurrentCycle = activeCycleState.isCurrent(
+      billingStartDay,
+      billingEndDay,
+    );
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
@@ -105,7 +109,7 @@ class _SalaryCycleTrackerScreenState
             final expenseDateNepali = expenseDateEnglish.toNepaliDateTime();
             final isWithinCycle =
                 expenseDateNepali.compareTo(cycle.start) >= 0 &&
-                    expenseDateNepali.compareTo(cycle.end) < 0;
+                expenseDateNepali.compareTo(cycle.end) < 0;
             final category = element.category.toLowerCase().trim();
             final isSaving = category == 'saving' || category == 'savings';
             return isWithinCycle && !isSaving;
@@ -121,8 +125,10 @@ class _SalaryCycleTrackerScreenState
           }
 
           final sortedCategories = categoryTotals.keys.toList()
-            ..sort((a, b) =>
-                (categoryTotals[b] ?? 0).compareTo(categoryTotals[a] ?? 0));
+            ..sort(
+              (a, b) =>
+                  (categoryTotals[b] ?? 0).compareTo(categoryTotals[a] ?? 0),
+            );
 
           // Calculate exclusions (combining category exclusion and specific expense exclusion)
           final excludedExpenses = cycleExpenses.where((exp) {
@@ -133,8 +139,10 @@ class _SalaryCycleTrackerScreenState
           }).toList();
 
           final excludedAmount = excludedExpenses.map((e) => e.amount).sum();
-          final frequentAmount =
-              (totalCycleSpend - excludedAmount).clamp(0, totalCycleSpend);
+          final frequentAmount = (totalCycleSpend - excludedAmount).clamp(
+            0,
+            totalCycleSpend,
+          );
           final frequentPercent = totalCycleSpend > 0
               ? (frequentAmount / totalCycleSpend)
               : 0.0;
@@ -152,8 +160,10 @@ class _SalaryCycleTrackerScreenState
             children: [
               // Cycle Selector Card
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   color: theme.cardColor,
                   borderRadius: BorderRadius.circular(20),
@@ -186,7 +196,9 @@ class _SalaryCycleTrackerScreenState
                       borderRadius: BorderRadius.circular(12),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 6),
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
                         child: Column(
                           children: [
                             Row(
@@ -209,10 +221,13 @@ class _SalaryCycleTrackerScreenState
                                   6.wGap,
                                   Container(
                                     padding: const EdgeInsets.symmetric(
-                                        horizontal: 6, vertical: 2),
+                                      horizontal: 6,
+                                      vertical: 2,
+                                    ),
                                     decoration: BoxDecoration(
-                                      color: AppColor.primary
-                                          .withValues(alpha: 0.15),
+                                      color: AppColor.primary.withValues(
+                                        alpha: 0.15,
+                                      ),
                                       borderRadius: BorderRadius.circular(6),
                                     ),
                                     child: Text(
@@ -292,12 +307,15 @@ class _SalaryCycleTrackerScreenState
                         ),
                         Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 2),
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
                           decoration: BoxDecoration(
-                            color: (isDark
-                                    ? Colors.greenAccent
-                                    : const Color(0xff16A34A))
-                                .withValues(alpha: 0.15),
+                            color:
+                                (isDark
+                                        ? Colors.greenAccent
+                                        : const Color(0xff16A34A))
+                                    .withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Text(
@@ -411,11 +429,13 @@ class _SalaryCycleTrackerScreenState
                       await ref
                           .read(settingsControllerProvider.notifier)
                           .updateExcludedCategories(
-                              activeExcludedCategories.toList());
+                            activeExcludedCategories.toList(),
+                          );
                       await ref
                           .read(settingsControllerProvider.notifier)
                           .updateExcludedExpenseIds(
-                              activeExcludedExpenseIds.toList());
+                            activeExcludedExpenseIds.toList(),
+                          );
                       showSnackBar(
                         message: 'Saved default exclusions!',
                         type: SnackBarTypes.Success,
@@ -448,8 +468,9 @@ class _SalaryCycleTrackerScreenState
                       onTap: () {
                         HapticFeedback.selectionClick();
                         setState(() {
-                          final newSet =
-                              Set<String>.from(activeExcludedCategories);
+                          final newSet = Set<String>.from(
+                            activeExcludedCategories,
+                          );
                           if (isCatExcluded) {
                             newSet.remove(cat);
                           } else {
@@ -461,24 +482,26 @@ class _SalaryCycleTrackerScreenState
                       borderRadius: BorderRadius.circular(14),
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 14, vertical: 12),
+                          horizontal: 14,
+                          vertical: 12,
+                        ),
                         decoration: BoxDecoration(
                           color: isCatExcluded
                               ? (isDark
-                                  ? Colors.grey[900]?.withValues(alpha: 0.5)
-                                  : const Color(0xffF1F5F9))
+                                    ? Colors.grey[900]?.withValues(alpha: 0.5)
+                                    : const Color(0xffF1F5F9))
                               : (isDark
-                                  ? const Color(0xff1E293B)
-                                  : Colors.white),
+                                    ? const Color(0xff1E293B)
+                                    : Colors.white),
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(
                             color: isCatExcluded
                                 ? (isDark
-                                    ? Colors.grey[800]!
-                                    : Colors.grey[300]!)
+                                      ? Colors.grey[800]!
+                                      : Colors.grey[300]!)
                                 : (isDark
-                                    ? const Color(0xff334155)
-                                    : const Color(0xffE2E8F0)),
+                                      ? const Color(0xff334155)
+                                      : const Color(0xffE2E8F0)),
                           ),
                         ),
                         child: Row(
@@ -494,8 +517,8 @@ class _SalaryCycleTrackerScreenState
                                 border: Border.all(
                                   color: isCatExcluded
                                       ? (isDark
-                                          ? Colors.grey[600]!
-                                          : Colors.grey[400]!)
+                                            ? Colors.grey[600]!
+                                            : Colors.grey[400]!)
                                       : AppColor.primary,
                                   width: 2,
                                 ),
@@ -526,11 +549,11 @@ class _SalaryCycleTrackerScreenState
                                       fontWeight: FontWeight.w600,
                                       color: isCatExcluded
                                           ? (isDark
-                                              ? Colors.grey[500]
-                                              : Colors.grey[500])
+                                                ? Colors.grey[500]
+                                                : Colors.grey[500])
                                           : (isDark
-                                              ? Colors.white
-                                              : Colors.black87),
+                                                ? Colors.white
+                                                : Colors.black87),
                                       decoration: isCatExcluded
                                           ? TextDecoration.lineThrough
                                           : null,
@@ -555,8 +578,8 @@ class _SalaryCycleTrackerScreenState
                                 fontWeight: FontWeight.bold,
                                 color: isCatExcluded
                                     ? (isDark
-                                        ? Colors.grey[600]
-                                        : Colors.grey[400])
+                                          ? Colors.grey[600]
+                                          : Colors.grey[400])
                                     : (isDark ? Colors.white : Colors.black87),
                               ),
                             ),
@@ -617,8 +640,9 @@ class _SalaryCycleTrackerScreenState
                         }
 
                         setState(() {
-                          final newSet =
-                              Set<String>.from(activeExcludedExpenseIds);
+                          final newSet = Set<String>.from(
+                            activeExcludedExpenseIds,
+                          );
                           if (isItemExcluded) {
                             newSet.remove(id);
                           } else {
@@ -645,20 +669,20 @@ class _SalaryCycleTrackerScreenState
                         decoration: BoxDecoration(
                           color: isExcluded
                               ? (isDark
-                                  ? Colors.grey[900]?.withValues(alpha: 0.4)
-                                  : const Color(0xffF8FAFC))
+                                    ? Colors.grey[900]?.withValues(alpha: 0.4)
+                                    : const Color(0xffF8FAFC))
                               : (isDark
-                                  ? const Color(0xff1E293B)
-                                  : Colors.white),
+                                    ? const Color(0xff1E293B)
+                                    : Colors.white),
                           borderRadius: BorderRadius.circular(16),
                           border: Border.all(
                             color: isExcluded
                                 ? (isDark
-                                    ? Colors.grey[800]!
-                                    : const Color(0xffE2E8F0))
+                                      ? Colors.grey[800]!
+                                      : const Color(0xffE2E8F0))
                                 : (isDark
-                                    ? const Color(0xff334155)
-                                    : const Color(0xffE2E8F0)),
+                                      ? const Color(0xff334155)
+                                      : const Color(0xffE2E8F0)),
                           ),
                         ),
                         child: Row(
@@ -671,26 +695,26 @@ class _SalaryCycleTrackerScreenState
                                 shape: BoxShape.circle,
                                 color: isExcluded
                                     ? (isCatExcluded
-                                        ? Colors.grey.withValues(alpha: 0.3)
-                                        : Colors.transparent)
+                                          ? Colors.grey.withValues(alpha: 0.3)
+                                          : Colors.transparent)
                                     : AppColor.primary,
                                 border: Border.all(
                                   color: isExcluded
                                       ? (isCatExcluded
-                                          ? Colors.grey
-                                          : Colors.orangeAccent)
+                                            ? Colors.grey
+                                            : Colors.orangeAccent)
                                       : AppColor.primary,
                                   width: 2,
                                 ),
                               ),
                               child: isExcluded
                                   ? (isItemExcluded && !isCatExcluded
-                                      ? const Icon(
-                                          Icons.remove,
-                                          size: 14,
-                                          color: Colors.orangeAccent,
-                                        )
-                                      : null)
+                                        ? const Icon(
+                                            Icons.remove,
+                                            size: 14,
+                                            color: Colors.orangeAccent,
+                                          )
+                                        : null)
                                   : const Icon(
                                       Icons.check,
                                       size: 14,
@@ -703,10 +727,13 @@ class _SalaryCycleTrackerScreenState
                             Container(
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
-                                color: (isDark
-                                        ? Colors.grey[800]
-                                        : const Color(0xffF1F5F9))!
-                                    .withValues(alpha: isExcluded ? 0.4 : 1.0),
+                                color:
+                                    (isDark
+                                            ? Colors.grey[800]
+                                            : const Color(0xffF1F5F9))!
+                                        .withValues(
+                                          alpha: isExcluded ? 0.4 : 1.0,
+                                        ),
                                 shape: BoxShape.circle,
                               ),
                               child: Image.asset(
@@ -731,11 +758,11 @@ class _SalaryCycleTrackerScreenState
                                       fontWeight: FontWeight.w600,
                                       color: isExcluded
                                           ? (isDark
-                                              ? Colors.grey[500]
-                                              : Colors.grey[500])
+                                                ? Colors.grey[500]
+                                                : Colors.grey[500])
                                           : (isDark
-                                              ? Colors.white
-                                              : Colors.black87),
+                                                ? Colors.white
+                                                : Colors.black87),
                                       decoration: isExcluded
                                           ? TextDecoration.lineThrough
                                           : null,
@@ -745,7 +772,9 @@ class _SalaryCycleTrackerScreenState
                                   Row(
                                     children: [
                                       Text(
-                                        DateFormat('EEEE, d MMMM').format(expenseDate),
+                                        DateFormat(
+                                          'EEEE, d MMMM',
+                                        ).format(expenseDate),
                                         style: TextStyle(
                                           fontSize: 11,
                                           color: isDark
@@ -777,12 +806,15 @@ class _SalaryCycleTrackerScreenState
                                         6.wGap,
                                         Container(
                                           padding: const EdgeInsets.symmetric(
-                                              horizontal: 6, vertical: 1),
+                                            horizontal: 6,
+                                            vertical: 1,
+                                          ),
                                           decoration: BoxDecoration(
                                             color: Colors.orangeAccent
                                                 .withValues(alpha: 0.15),
-                                            borderRadius:
-                                                BorderRadius.circular(4),
+                                            borderRadius: BorderRadius.circular(
+                                              4,
+                                            ),
                                           ),
                                           child: const Text(
                                             "One-off Excluded",
@@ -798,12 +830,16 @@ class _SalaryCycleTrackerScreenState
                                         6.wGap,
                                         Container(
                                           padding: const EdgeInsets.symmetric(
-                                              horizontal: 6, vertical: 1),
+                                            horizontal: 6,
+                                            vertical: 1,
+                                          ),
                                           decoration: BoxDecoration(
-                                            color: Colors.grey
-                                                .withValues(alpha: 0.15),
-                                            borderRadius:
-                                                BorderRadius.circular(4),
+                                            color: Colors.grey.withValues(
+                                              alpha: 0.15,
+                                            ),
+                                            borderRadius: BorderRadius.circular(
+                                              4,
+                                            ),
                                           ),
                                           child: const Text(
                                             "Cat. Excluded",
@@ -829,11 +865,11 @@ class _SalaryCycleTrackerScreenState
                                 fontWeight: FontWeight.w700,
                                 color: isExcluded
                                     ? (isDark
-                                        ? Colors.grey[600]
-                                        : Colors.grey[400])
+                                          ? Colors.grey[600]
+                                          : Colors.grey[400])
                                     : (isDark
-                                        ? const Color(0xffF87171)
-                                        : const Color(0xffDC2626)),
+                                          ? const Color(0xffF87171)
+                                          : const Color(0xffDC2626)),
                                 decoration: isExcluded
                                     ? TextDecoration.lineThrough
                                     : null,

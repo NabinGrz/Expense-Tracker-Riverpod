@@ -8,10 +8,7 @@ import '../provider/tab_bar_provider.dart';
 
 class ExpenseAnalyticTabBar extends ConsumerWidget {
   final bool? isFilter;
-  const ExpenseAnalyticTabBar({
-    super.key,
-    this.isFilter = false,
-  });
+  const ExpenseAnalyticTabBar({super.key, this.isFilter = false});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -68,7 +65,9 @@ class ExpenseAnalyticTabBar extends ConsumerWidget {
                 ref.read(hometabProvider.notifier).selectTab(selectedTab);
                 ref.read(homeSortByProvider.notifier).selectSortBy(SortBy.none);
               } else {
-                ref.read(filterScreentabProvider.notifier).selectTab(selectedTab);
+                ref
+                    .read(filterScreentabProvider.notifier)
+                    .selectTab(selectedTab);
               }
             },
             child: AnimatedContainer(
@@ -82,7 +81,9 @@ class ExpenseAnalyticTabBar extends ConsumerWidget {
                       borderRadius: BorderRadius.circular(10),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.08),
+                          color: Colors.black.withValues(
+                            alpha: isDark ? 0.3 : 0.08,
+                          ),
                           blurRadius: 6,
                           offset: const Offset(0, 2),
                         ),

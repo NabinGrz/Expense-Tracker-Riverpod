@@ -71,18 +71,20 @@ class _AnalyticsWidgetState extends State<AnalyticsWidget> {
                     PieChart(
                       PieChartData(
                         pieTouchData: PieTouchData(
-                          touchCallback: (FlTouchEvent event, pieTouchResponse) {
-                            setState(() {
-                              if (!event.isInterestedForInteractions ||
-                                  pieTouchResponse == null ||
-                                  pieTouchResponse.touchedSection == null) {
-                                touchedIndex = -1;
-                                return;
-                              }
-                              touchedIndex = pieTouchResponse
-                                  .touchedSection!.touchedSectionIndex;
-                            });
-                          },
+                          touchCallback:
+                              (FlTouchEvent event, pieTouchResponse) {
+                                setState(() {
+                                  if (!event.isInterestedForInteractions ||
+                                      pieTouchResponse == null ||
+                                      pieTouchResponse.touchedSection == null) {
+                                    touchedIndex = -1;
+                                    return;
+                                  }
+                                  touchedIndex = pieTouchResponse
+                                      .touchedSection!
+                                      .touchedSectionIndex;
+                                });
+                              },
                         ),
                         borderData: FlBorderData(show: false),
                         sectionsSpace: 3,
@@ -91,7 +93,8 @@ class _AnalyticsWidgetState extends State<AnalyticsWidget> {
                           final isTouched = i == touchedIndex;
                           final radius = isTouched ? 34.0 : 26.0;
                           final item = categories[i];
-                          final amount = (item.value['totalAmount'] as int?) ?? 0;
+                          final amount =
+                              (item.value['totalAmount'] as int?) ?? 0;
                           final color = item.key.getColorByCategory;
 
                           return PieChartSectionData(
@@ -216,8 +219,7 @@ class _AnalyticsWidgetState extends State<AnalyticsWidget> {
             final category = categories[index];
             final expenses = category.value['expenses'] as List<Expense>;
             final amount = (category.value['totalAmount'] as int?) ?? 0;
-            final percentageNum =
-                grandTotal > 0 ? (amount / grandTotal) : 0.0;
+            final percentageNum = grandTotal > 0 ? (amount / grandTotal) : 0.0;
             final percentageStr = (percentageNum * 100).toStringAsFixed(1);
             final categoryColor = category.key.getColorByCategory;
 
@@ -239,12 +241,12 @@ class _AnalyticsWidgetState extends State<AnalyticsWidget> {
                 },
                 borderRadius: BorderRadius.circular(16),
                 child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 14,
+                  ),
                   decoration: BoxDecoration(
-                    color: isDark
-                        ? const Color(0xff1E293B)
-                        : Colors.white,
+                    color: isDark ? const Color(0xff1E293B) : Colors.white,
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
                       color: isDark
@@ -253,8 +255,9 @@ class _AnalyticsWidgetState extends State<AnalyticsWidget> {
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black
-                            .withValues(alpha: isDark ? 0.25 : 0.03),
+                        color: Colors.black.withValues(
+                          alpha: isDark ? 0.25 : 0.03,
+                        ),
                         blurRadius: 8,
                         offset: const Offset(0, 3),
                       ),
@@ -343,7 +346,9 @@ class _AnalyticsWidgetState extends State<AnalyticsWidget> {
                                 style: TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.bold,
-                                  color: isDark ? Colors.white : const Color(0xff1E293B),
+                                  color: isDark
+                                      ? Colors.white
+                                      : const Color(0xff1E293B),
                                 ),
                               ),
                               2.hGap,

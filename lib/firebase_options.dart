@@ -71,5 +71,4 @@ class DefaultFirebaseOptions {
     storageBucket: 'expensetracker-2e803.firebasestorage.app',
     iosBundleId: 'com.expense.trackerFlutter',
   );
-
 }

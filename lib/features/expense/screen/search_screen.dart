@@ -158,7 +158,9 @@ class SearchExpenseScreenState extends ConsumerState<SearchExpenseScreen>
                             Icon(
                               Icons.monetization_on_outlined,
                               size: 20,
-                              color: isDark ? Colors.grey[300] : Colors.grey[700],
+                              color: isDark
+                                  ? Colors.grey[300]
+                                  : Colors.grey[700],
                             ),
                             12.wGap,
                             Text(
@@ -183,7 +185,9 @@ class SearchExpenseScreenState extends ConsumerState<SearchExpenseScreen>
                             Icon(
                               Icons.calendar_today_outlined,
                               size: 20,
-                              color: isDark ? Colors.grey[300] : Colors.grey[700],
+                              color: isDark
+                                  ? Colors.grey[300]
+                                  : Colors.grey[700],
                             ),
                             12.wGap,
                             Text(
@@ -220,11 +224,11 @@ class SearchExpenseScreenState extends ConsumerState<SearchExpenseScreen>
                               border: Border.all(
                                 color: isDark
                                     ? (hasText
-                                        ? AppColor.primary
-                                        : const Color(0xff334155))
+                                          ? AppColor.primary
+                                          : const Color(0xff334155))
                                     : (hasText
-                                        ? AppColor.primary
-                                        : const Color(0xffE2E8F0)),
+                                          ? AppColor.primary
+                                          : const Color(0xffE2E8F0)),
                                 width: hasText ? 1.5 : 1.0,
                               ),
                               boxShadow: [
@@ -265,11 +269,11 @@ class SearchExpenseScreenState extends ConsumerState<SearchExpenseScreen>
                                     size: 22,
                                     color: isDark
                                         ? (hasText
-                                            ? AppColor.primary
-                                            : const Color(0xff64748B))
+                                              ? AppColor.primary
+                                              : const Color(0xff64748B))
                                         : (hasText
-                                            ? AppColor.primary
-                                            : const Color(0xff94A3B8)),
+                                              ? AppColor.primary
+                                              : const Color(0xff94A3B8)),
                                   ),
                                 ),
                                 prefixIconConstraints: const BoxConstraints(
@@ -325,10 +329,10 @@ class SearchExpenseScreenState extends ConsumerState<SearchExpenseScreen>
                       StreamBuilder(
                         stream: ExpenseQueryHelper.getExpenseCategory(),
                         builder: (context, snapshot) {
-                          final rawCategories = snapshot.hasData &&
-                                  snapshot.data!.docs.isNotEmpty
+                          final rawCategories =
+                              snapshot.hasData && snapshot.data!.docs.isNotEmpty
                               ? snapshot.data!.docs.first.data()['expense_type']
-                                  as List?
+                                    as List?
                               : null;
                           final categoryList = <String>['All'];
                           if (rawCategories != null) {
@@ -361,7 +365,9 @@ class SearchExpenseScreenState extends ConsumerState<SearchExpenseScreen>
                                     setState(() {
                                       _selectedCategory = cat;
                                     });
-                                    searchProviderNotifier.filterByCategory(cat);
+                                    searchProviderNotifier.filterByCategory(
+                                      cat,
+                                    );
                                   },
                                   child: AnimatedContainer(
                                     duration: const Duration(milliseconds: 200),
@@ -408,7 +414,9 @@ class SearchExpenseScreenState extends ConsumerState<SearchExpenseScreen>
                                                 ? Colors.white
                                                 : (isDark
                                                       ? const Color(0xffCBD5E1)
-                                                      : const Color(0xff475569)),
+                                                      : const Color(
+                                                          0xff475569,
+                                                        )),
                                           ),
                                         ),
                                       ],
@@ -424,55 +432,55 @@ class SearchExpenseScreenState extends ConsumerState<SearchExpenseScreen>
                   ),
                 ),
               ),
-            SliverToBoxAdapter(
-              child: watchSearchExpenses.isLoading
-                  ? const LinearProgressIndicator()
-                  : const SizedBox.shrink(),
-            ),
-            SliverList(
-              delegate: SliverChildBuilderDelegate((context, index) {
-                if (index < watchSearchExpenses.filteredDocuments.length) {
-                  final mapData =
-                      watchSearchExpenses.filteredDocuments[index].data()
-                          as Map<String, dynamic>;
-                  mapData['docId'] =
-                      watchSearchExpenses.filteredDocuments[index].id;
-                  final expense = Expense.fromMap(mapData);
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16.0,
-                      vertical: 4.0,
-                    ),
-                    child: ExpenseTile(
-                      key: Key("$index"),
-                      expenseData: expense,
-                    ),
-                  );
-                } else {
-                  return const SizedBox.shrink();
-                }
-              }, childCount: watchSearchExpenses.filteredDocuments.length),
-            ),
-            if (!watchSearchExpenses.isLoading &&
-                watchSearchExpenses.filteredDocuments.isEmpty)
-              const SliverFillRemaining(
-                hasScrollBody: false,
-                child: Padding(
-                  padding: EdgeInsets.symmetric(vertical: 40),
-                  child: Center(
-                    child: CustomEmptyState(
-                      icon: CupertinoIcons.search,
-                      title: "No expenses found",
-                      subtitle: "Try adjusting your search query or filters",
+              SliverToBoxAdapter(
+                child: watchSearchExpenses.isLoading
+                    ? const LinearProgressIndicator()
+                    : const SizedBox.shrink(),
+              ),
+              SliverList(
+                delegate: SliverChildBuilderDelegate((context, index) {
+                  if (index < watchSearchExpenses.filteredDocuments.length) {
+                    final mapData =
+                        watchSearchExpenses.filteredDocuments[index].data()
+                            as Map<String, dynamic>;
+                    mapData['docId'] =
+                        watchSearchExpenses.filteredDocuments[index].id;
+                    final expense = Expense.fromMap(mapData);
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16.0,
+                        vertical: 4.0,
+                      ),
+                      child: ExpenseTile(
+                        key: Key("$index"),
+                        expenseData: expense,
+                      ),
+                    );
+                  } else {
+                    return const SizedBox.shrink();
+                  }
+                }, childCount: watchSearchExpenses.filteredDocuments.length),
+              ),
+              if (!watchSearchExpenses.isLoading &&
+                  watchSearchExpenses.filteredDocuments.isEmpty)
+                const SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(vertical: 40),
+                    child: Center(
+                      child: CustomEmptyState(
+                        icon: CupertinoIcons.search,
+                        title: "No expenses found",
+                        subtitle: "Try adjusting your search query or filters",
+                      ),
                     ),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
-    ),
-  );
+    );
   }
 
   void sortBy(bool isAmount) {

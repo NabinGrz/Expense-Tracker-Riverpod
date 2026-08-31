@@ -138,9 +138,7 @@ class _SavingsScreenState extends State<SavingsScreen> {
         elevation: 0,
         centerTitle: false,
         backgroundColor: theme.scaffoldBackgroundColor,
-        iconTheme: IconThemeData(
-          color: isDark ? Colors.white : Colors.black87,
-        ),
+        iconTheme: IconThemeData(color: isDark ? Colors.white : Colors.black87),
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () {
@@ -154,10 +152,7 @@ class _SavingsScreenState extends State<SavingsScreen> {
         icon: const Icon(Icons.add, color: Colors.white),
         label: const Text(
           "Add Saving",
-          style: TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
         ),
       ),
       body: StreamBuilder(
@@ -173,10 +168,9 @@ class _SavingsScreenState extends State<SavingsScreen> {
           final savingsData = snapshot.data?.data();
           final rawAmount = savingsData?['amount']?.toString() ?? "0";
           final amountVal = double.tryParse(rawAmount) ?? 0.0;
-          final formattedAmount =
-              amountVal == amountVal.toInt()
-                  ? amountVal.toInt().toCurrency
-                  : rawAmount;
+          final formattedAmount = amountVal == amountVal.toInt()
+              ? amountVal.toInt().toCurrency
+              : rawAmount;
 
           return SingleChildScrollView(
             padding: const EdgeInsets.all(16.0),
@@ -191,10 +185,7 @@ class _SavingsScreenState extends State<SavingsScreen> {
                     gradient: const LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
-                      colors: [
-                        Color(0xff00897B),
-                        Color(0xff004D40),
-                      ],
+                      colors: [Color(0xff00897B), Color(0xff004D40)],
                     ),
                     borderRadius: BorderRadius.circular(24),
                     image: const DecorationImage(
@@ -278,10 +269,9 @@ class _SavingsScreenState extends State<SavingsScreen> {
                             onTap: () {
                               showDialog(
                                 context: context,
-                                builder:
-                                    (context) => UpdateSavingsDialog(
-                                      currentAmount: rawAmount,
-                                    ),
+                                builder: (context) => UpdateSavingsDialog(
+                                  currentAmount: rawAmount,
+                                ),
                               );
                             },
                             child: const Padding(
@@ -359,7 +349,9 @@ class _SavingsScreenState extends State<SavingsScreen> {
                             Icon(
                               Icons.flag_outlined,
                               size: 40,
-                              color: isDark ? Colors.grey[500] : Colors.grey[400],
+                              color: isDark
+                                  ? Colors.grey[500]
+                                  : Colors.grey[400],
                             ),
                             8.hGap,
                             Text(
@@ -375,7 +367,9 @@ class _SavingsScreenState extends State<SavingsScreen> {
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 fontSize: 12,
-                                color: isDark ? Colors.grey[400] : Colors.grey[600],
+                                color: isDark
+                                    ? Colors.grey[400]
+                                    : Colors.grey[600],
                               ),
                             ),
                           ],
@@ -399,7 +393,8 @@ class _SavingsScreenState extends State<SavingsScreen> {
                             ? (goal.currentAmount / goal.targetAmount)
                             : 0.0;
                         final percentage = (progress * 100).toStringAsFixed(1);
-                        final isCompleted = goal.currentAmount >= goal.targetAmount;
+                        final isCompleted =
+                            goal.currentAmount >= goal.targetAmount;
 
                         return Container(
                           padding: const EdgeInsets.all(16),
@@ -412,14 +407,15 @@ class _SavingsScreenState extends State<SavingsScreen> {
                               color: isCompleted
                                   ? Colors.teal
                                   : isDark
-                                      ? const Color(0xff334155)
-                                      : const Color(0xffF1F5F9),
+                                  ? const Color(0xff334155)
+                                  : const Color(0xffF1F5F9),
                               width: isCompleted ? 1.5 : 1.0,
                             ),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.black
-                                    .withValues(alpha: isDark ? 0.25 : 0.03),
+                                color: Colors.black.withValues(
+                                  alpha: isDark ? 0.25 : 0.03,
+                                ),
                                 blurRadius: 8,
                                 offset: const Offset(0, 4),
                               ),
@@ -435,8 +431,9 @@ class _SavingsScreenState extends State<SavingsScreen> {
                                     decoration: BoxDecoration(
                                       color: isCompleted
                                           ? Colors.teal.withValues(alpha: 0.15)
-                                          : AppColor.primary
-                                              .withValues(alpha: 0.1),
+                                          : AppColor.primary.withValues(
+                                              alpha: 0.1,
+                                            ),
                                       shape: BoxShape.circle,
                                     ),
                                     child: Icon(
@@ -488,15 +485,17 @@ class _SavingsScreenState extends State<SavingsScreen> {
                                       borderRadius: BorderRadius.circular(8),
                                     ),
                                     child: Text(
-                                      isCompleted ? "COMPLETED 🎉" : "$percentage%",
+                                      isCompleted
+                                          ? "COMPLETED 🎉"
+                                          : "$percentage%",
                                       style: TextStyle(
                                         fontSize: 11,
                                         fontWeight: FontWeight.bold,
                                         color: isCompleted
                                             ? Colors.teal
                                             : isDark
-                                                ? Colors.white70
-                                                : Colors.black87,
+                                            ? Colors.white70
+                                            : Colors.black87,
                                       ),
                                     ),
                                   ),
@@ -507,10 +506,9 @@ class _SavingsScreenState extends State<SavingsScreen> {
                                       color: Colors.redAccent,
                                     ),
                                     onPressed: () {
-                                      FirebaseQueryHelper
-                                          .deleteDocumentOfCollection(
-                                        collectionID:
-                                            FirebaseConstants.savingsGoalsCollection,
+                                      FirebaseQueryHelper.deleteDocumentOfCollection(
+                                        collectionID: FirebaseConstants
+                                            .savingsGoalsCollection,
                                         docID: goal.id,
                                       );
                                     },
@@ -527,7 +525,9 @@ class _SavingsScreenState extends State<SavingsScreen> {
                                       ? const Color(0xff334155)
                                       : const Color(0xffE2E8F0),
                                   valueColor: AlwaysStoppedAnimation<Color>(
-                                    isCompleted ? Colors.teal : AppColor.primary,
+                                    isCompleted
+                                        ? Colors.teal
+                                        : AppColor.primary,
                                   ),
                                 ),
                               ),
@@ -561,8 +561,9 @@ class _SavingsScreenState extends State<SavingsScreen> {
                                         vertical: 5,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: AppColor.primary
-                                            .withValues(alpha: 0.12),
+                                        color: AppColor.primary.withValues(
+                                          alpha: 0.12,
+                                        ),
                                         borderRadius: BorderRadius.circular(8),
                                       ),
                                       child: Row(
@@ -650,8 +651,10 @@ class _SavingsScreenState extends State<SavingsScreen> {
               primaryButtonText: "Create Goal",
               onPrimaryPressed: () {
                 final title = titleController.text.trim();
-                final target = double.tryParse(targetController.text.trim()) ?? 0.0;
-                final initial = double.tryParse(initialController.text.trim()) ?? 0.0;
+                final target =
+                    double.tryParse(targetController.text.trim()) ?? 0.0;
+                final initial =
+                    double.tryParse(initialController.text.trim()) ?? 0.0;
 
                 if (title.isNotEmpty && target > 0) {
                   final docRef = FirebaseQueryHelper.firebaseFireStore
@@ -733,14 +736,18 @@ class _SavingsScreenState extends State<SavingsScreen> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 14),
                     decoration: BoxDecoration(
-                      color: isDark ? Colors.grey[800] : const Color(0xffF1F5F9),
+                      color: isDark
+                          ? Colors.grey[800]
+                          : const Color(0xffF1F5F9),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: DropdownButtonHideUnderline(
                       child: DropdownButton<String>(
                         value: selectedCategory,
                         isExpanded: true,
-                        dropdownColor: isDark ? const Color(0xff1E293B) : Colors.white,
+                        dropdownColor: isDark
+                            ? const Color(0xff1E293B)
+                            : Colors.white,
                         items: categories.map((cat) {
                           return DropdownMenuItem(
                             value: cat,

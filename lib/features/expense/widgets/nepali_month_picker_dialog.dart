@@ -48,8 +48,10 @@ class _NepaliMonthPickerDialogState
     final settings = ref.watch(settingsControllerProvider).value;
     final startDay = settings?.billingStartDay ?? 7;
     final endDay = settings?.billingEndDay;
-    final currentNepaliCycle =
-        ExpenseUtils.getNepaliBillingCycle(startDay: startDay, endDay: endDay);
+    final currentNepaliCycle = ExpenseUtils.getNepaliBillingCycle(
+      startDay: startDay,
+      endDay: endDay,
+    );
 
     final endDayLabel = endDay != null
         ? 'Day $endDay'
@@ -105,10 +107,14 @@ class _NepaliMonthPickerDialogState
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
-                color: isDark ? const Color(0xff1E293B) : const Color(0xffF1F5F9),
+                color: isDark
+                    ? const Color(0xff1E293B)
+                    : const Color(0xffF1F5F9),
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
-                  color: isDark ? const Color(0xff334155) : const Color(0xffE2E8F0),
+                  color: isDark
+                      ? const Color(0xff334155)
+                      : const Color(0xffE2E8F0),
                 ),
               ),
               child: Row(
@@ -125,8 +131,11 @@ class _NepaliMonthPickerDialogState
                   ),
                   Row(
                     children: [
-                      Icon(Icons.calendar_month_rounded,
-                          size: 20, color: AppColor.primary),
+                      Icon(
+                        Icons.calendar_month_rounded,
+                        size: 20,
+                        color: AppColor.primary,
+                      ),
                       8.wGap,
                       Text(
                         '$_selectedYear BS',
@@ -167,10 +176,11 @@ class _NepaliMonthPickerDialogState
                 itemBuilder: (context, index) {
                   final monthNum = index + 1;
                   final monthInfo = nepaliMonths[index];
-                  final isSelected = activeCycle.year == _selectedYear &&
+                  final isSelected =
+                      activeCycle.year == _selectedYear &&
                       activeCycle.month == monthNum;
-                  final isCurrent = currentNepaliCycle.start.year ==
-                          _selectedYear &&
+                  final isCurrent =
+                      currentNepaliCycle.start.year == _selectedYear &&
                       currentNepaliCycle.start.month == monthNum;
 
                   return InkWell(
@@ -185,31 +195,34 @@ class _NepaliMonthPickerDialogState
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 200),
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 8),
+                        horizontal: 8,
+                        vertical: 8,
+                      ),
                       decoration: BoxDecoration(
                         color: isSelected
                             ? AppColor.primary
                             : (isCurrent
-                                ? AppColor.primary.withValues(alpha: 0.12)
-                                : (isDark
-                                    ? const Color(0xff1E293B)
-                                    : Colors.white)),
+                                  ? AppColor.primary.withValues(alpha: 0.12)
+                                  : (isDark
+                                        ? const Color(0xff1E293B)
+                                        : Colors.white)),
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
                           color: isSelected
                               ? AppColor.primary
                               : (isCurrent
-                                  ? AppColor.primary
-                                  : (isDark
-                                      ? const Color(0xff334155)
-                                      : const Color(0xffE2E8F0))),
+                                    ? AppColor.primary
+                                    : (isDark
+                                          ? const Color(0xff334155)
+                                          : const Color(0xffE2E8F0))),
                           width: isSelected || isCurrent ? 1.5 : 1.0,
                         ),
                         boxShadow: isSelected
                             ? [
                                 BoxShadow(
-                                  color:
-                                      AppColor.primary.withValues(alpha: 0.3),
+                                  color: AppColor.primary.withValues(
+                                    alpha: 0.3,
+                                  ),
                                   blurRadius: 8,
                                   offset: const Offset(0, 3),
                                 ),
@@ -238,8 +251,8 @@ class _NepaliMonthPickerDialogState
                               color: isSelected
                                   ? Colors.white.withValues(alpha: 0.85)
                                   : (isDark
-                                      ? Colors.grey[400]
-                                      : Colors.grey[600]),
+                                        ? Colors.grey[400]
+                                        : Colors.grey[600]),
                             ),
                           ),
                           if (isCurrent && !isSelected) ...[

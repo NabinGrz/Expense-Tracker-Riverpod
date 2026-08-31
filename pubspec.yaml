@@ -53,8 +53,10 @@ dependencies:
   nepali_utils: ^3.0.8
   shared_preferences: ^2.5.4
   google_fonts: ^8.0.0
-  flutter_dynamic_icon: ^2.1.0
+  flutter_dynamic_icon_plus: ^1.4.1
   firebase_remote_config: ^5.5.0
+  google_generative_ai: ^0.4.7
+  http: ^1.6.0
 
 dev_dependencies:
   flutter_test:

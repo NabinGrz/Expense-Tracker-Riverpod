@@ -19,27 +19,16 @@ class FilterDateCard extends ConsumerWidget {
       child: AbsorbPointer(
         child: TextFormField(
           controller: controller,
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 14,
-          ),
+          style: const TextStyle(color: Colors.white, fontSize: 14),
           readOnly: true,
           decoration: InputDecoration(
             floatingLabelStyle: const TextStyle(
               color: Colors.white,
               fontSize: 18,
             ),
-            label: Text(
-              title,
-              style: const TextStyle(
-                color: Colors.white,
-              ),
-            ),
+            label: Text(title, style: const TextStyle(color: Colors.white)),
             enabledBorder: const OutlineInputBorder(
-              borderSide: BorderSide(
-                color: Colors.white,
-                width: 1,
-              ),
+              borderSide: BorderSide(color: Colors.white, width: 1),
             ),
           ),
         ),

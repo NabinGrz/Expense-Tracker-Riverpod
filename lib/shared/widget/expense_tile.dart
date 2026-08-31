@@ -212,7 +212,9 @@ class ExpenseTile extends ConsumerWidget {
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w500,
-                      color: isDark ? const Color(0xff94A3B8) : const Color(0xff64748B),
+                      color: isDark
+                          ? const Color(0xff94A3B8)
+                          : const Color(0xff64748B),
                     ),
                   ),
                   if (showDate == true) ...[
@@ -222,7 +224,9 @@ class ExpenseTile extends ConsumerWidget {
                         Icon(
                           Icons.calendar_today_rounded,
                           size: 12,
-                          color: isDark ? const Color(0xff64748B) : const Color(0xff94A3B8),
+                          color: isDark
+                              ? const Color(0xff64748B)
+                              : const Color(0xff94A3B8),
                         ),
                         4.wGap,
                         Text(
@@ -253,7 +257,9 @@ class ExpenseTile extends ConsumerWidget {
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
-                    color: isDark ? const Color(0xffF87171) : const Color(0xffE11D48),
+                    color: isDark
+                        ? const Color(0xffF87171)
+                        : const Color(0xffE11D48),
                   ),
                 ),
                 4.hGap,

@@ -77,8 +77,9 @@ class CustomInputDialog extends StatelessWidget {
                   onPressed: isPrimaryButtonEnabled ? onPrimaryPressed : null,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColor.primary,
-                    disabledBackgroundColor:
-                        AppColor.primary.withValues(alpha: 0.5),
+                    disabledBackgroundColor: AppColor.primary.withValues(
+                      alpha: 0.5,
+                    ),
                     elevation: 0,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),

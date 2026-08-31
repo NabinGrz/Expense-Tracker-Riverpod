@@ -96,8 +96,10 @@ class _CategoryExpensesState extends ConsumerState<CategoryExpenses> {
 
               // Header Row: Avatar, Title, Total Spend Badge
               Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 12,
+                ),
                 child: Row(
                   children: [
                     Container(
@@ -386,8 +388,7 @@ class PetrolCategoryDetail extends StatelessWidget {
     final hasScooter = scooterExpenses.isNotEmpty;
     final hasBike = bikeExpenses.isNotEmpty;
 
-    final dates =
-        expenseData.map((e) => DateTime.parse(e.createAt)).toList();
+    final dates = expenseData.map((e) => DateTime.parse(e.createAt)).toList();
     final firstDateStr = dates.firstDate()?.toFormattedDateString() ?? "";
     final lastDateStr = dates.lastDate()?.toFormattedDateString() ?? "";
 

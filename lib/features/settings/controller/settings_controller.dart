@@ -87,8 +87,10 @@ class SettingsController extends AsyncNotifier<SettingsState> {
     final themeModeIndex = prefs.getInt(_themeModeKey) ?? 0;
     final accentColorVal = prefs.getInt(_accentColorKey) ?? 0xff428a78;
     final defaultIsCash = prefs.getBool(_defaultPaymentMethodKey) ?? true;
-    final excludedCategories = prefs.getStringList(_excludedCategoriesKey) ?? [];
-    final excludedExpenseIds = prefs.getStringList(_excludedExpenseIdsKey) ?? [];
+    final excludedCategories =
+        prefs.getStringList(_excludedCategoriesKey) ?? [];
+    final excludedExpenseIds =
+        prefs.getStringList(_excludedExpenseIdsKey) ?? [];
 
     AppColor.primary = Color(accentColorVal);
 
@@ -97,7 +99,9 @@ class SettingsController extends AsyncNotifier<SettingsState> {
     if (limitsJsonStr != null) {
       try {
         final decoded = jsonDecode(limitsJsonStr) as Map<String, dynamic>;
-        initialCategoryLimits = decoded.map((k, v) => MapEntry(k, (v as num).toInt()));
+        initialCategoryLimits = decoded.map(
+          (k, v) => MapEntry(k, (v as num).toInt()),
+        );
       } catch (_) {}
     }
     if (!initialCategoryLimits.containsKey('restaurant/cafe')) {
@@ -107,7 +111,8 @@ class SettingsController extends AsyncNotifier<SettingsState> {
     final initialState = SettingsState(
       billingStartDay: billingStartDay,
       billingEndDay: billingEndDay,
-      restaurantLimit: initialCategoryLimits['restaurant/cafe'] ?? restaurantLimit,
+      restaurantLimit:
+          initialCategoryLimits['restaurant/cafe'] ?? restaurantLimit,
       themeMode: ThemeMode.values[themeModeIndex],
       categoryLimits: initialCategoryLimits,
       accentColorValue: accentColorVal,
@@ -137,12 +142,12 @@ class SettingsController extends AsyncNotifier<SettingsState> {
 
           final billingStartDay =
               (data['billing_start_day'] as num?)?.toInt() ??
-                  current?.billingStartDay ??
-                  7;
+              current?.billingStartDay ??
+              7;
 
           final billingEndDay =
               (data['billing_end_day'] as num?)?.toInt() ??
-                  current?.billingEndDay;
+              current?.billingEndDay;
 
           final rawThemeIndex = (data['theme_mode'] as num?)?.toInt();
           final themeMode = rawThemeIndex != null
@@ -151,15 +156,17 @@ class SettingsController extends AsyncNotifier<SettingsState> {
 
           final accentColorVal =
               (data['accent_color'] as num?)?.toInt() ??
-                  current?.accentColorValue ??
-                  0xff428a78;
+              current?.accentColorValue ??
+              0xff428a78;
 
           AppColor.primary = Color(accentColorVal);
 
           Map<String, int> categoryLimits = {};
           if (data['category_limits'] != null) {
             final rawMap = data['category_limits'] as Map<String, dynamic>;
-            categoryLimits = rawMap.map((k, v) => MapEntry(k, (v as num).toInt()));
+            categoryLimits = rawMap.map(
+              (k, v) => MapEntry(k, (v as num).toInt()),
+            );
           } else if (data['restaurant_limit'] != null) {
             categoryLimits['restaurant/cafe'] =
                 (data['restaurant_limit'] as num).toInt();
@@ -171,20 +178,25 @@ class SettingsController extends AsyncNotifier<SettingsState> {
             categoryLimits['restaurant/cafe'] = 4000;
           }
 
-          final defaultIsCash = (data['default_is_cash'] as bool?) ??
+          final defaultIsCash =
+              (data['default_is_cash'] as bool?) ??
               current?.defaultIsCash ??
               true;
 
           List<String> excludedCategories = [];
           if (data['excluded_categories'] != null) {
-            excludedCategories = List<String>.from(data['excluded_categories'] as List);
+            excludedCategories = List<String>.from(
+              data['excluded_categories'] as List,
+            );
           } else if (current != null) {
             excludedCategories = List<String>.from(current.excludedCategories);
           }
 
           List<String> excludedExpenseIds = [];
           if (data['excluded_expense_ids'] != null) {
-            excludedExpenseIds = List<String>.from(data['excluded_expense_ids'] as List);
+            excludedExpenseIds = List<String>.from(
+              data['excluded_expense_ids'] as List,
+            );
           } else if (current != null) {
             excludedExpenseIds = List<String>.from(current.excludedExpenseIds);
           }
@@ -234,9 +246,7 @@ class SettingsController extends AsyncNotifier<SettingsState> {
       await prefs.setStringList(_excludedExpenseIdsKey, ids);
 
       if (state.value != null) {
-        state = AsyncValue.data(
-          state.value!.copyWith(excludedExpenseIds: ids),
-        );
+        state = AsyncValue.data(state.value!.copyWith(excludedExpenseIds: ids));
       }
     } catch (e, st) {
       state = AsyncValue.error(e, st);
@@ -260,7 +270,9 @@ class SettingsController extends AsyncNotifier<SettingsState> {
           .collection(FirebaseConstants.settingsCollection)
           .doc(FirebaseConstants.settingsDocID);
 
-      await docRef.set({'excluded_categories': categories}, SetOptions(merge: true));
+      await docRef.set({
+        'excluded_categories': categories,
+      }, SetOptions(merge: true));
 
       final prefs = await SharedPreferences.getInstance();
       await prefs.setStringList(_excludedCategoriesKey, categories);
@@ -298,9 +310,7 @@ class SettingsController extends AsyncNotifier<SettingsState> {
       await prefs.setBool(_defaultPaymentMethodKey, isCash);
 
       if (state.value != null) {
-        state = AsyncValue.data(
-          state.value!.copyWith(defaultIsCash: isCash),
-        );
+        state = AsyncValue.data(state.value!.copyWith(defaultIsCash: isCash));
       }
     } catch (e, st) {
       state = AsyncValue.error(e, st);
@@ -342,9 +352,7 @@ class SettingsController extends AsyncNotifier<SettingsState> {
       await prefs.setInt(_billingStartDayKey, day);
 
       if (state.value != null) {
-        state = AsyncValue.data(
-          state.value!.copyWith(billingStartDay: day),
-        );
+        state = AsyncValue.data(state.value!.copyWith(billingStartDay: day));
       }
     } catch (e, st) {
       state = AsyncValue.error(e, st);
@@ -395,9 +403,7 @@ class SettingsController extends AsyncNotifier<SettingsState> {
           .collection(FirebaseConstants.settingsCollection)
           .doc(FirebaseConstants.settingsDocID);
 
-      final data = <String, dynamic>{
-        'billing_start_day': startDay,
-      };
+      final data = <String, dynamic>{'billing_start_day': startDay};
       if (endDay != null) {
         data['billing_end_day'] = endDay;
       } else {
@@ -438,16 +444,16 @@ class SettingsController extends AsyncNotifier<SettingsState> {
 
   Future<void> updateCategoryLimit(String category, int limit) async {
     try {
-      final currentMap = Map<String, int>.from(state.value?.categoryLimits ?? {});
+      final currentMap = Map<String, int>.from(
+        state.value?.categoryLimits ?? {},
+      );
       currentMap[category] = limit;
 
       final docRef = FirebaseQueryHelper.firebaseFireStore
           .collection(FirebaseConstants.settingsCollection)
           .doc(FirebaseConstants.settingsDocID);
 
-      final updateData = <String, dynamic>{
-        'category_limits': currentMap,
-      };
+      final updateData = <String, dynamic>{'category_limits': currentMap};
       if (category == 'restaurant/cafe') {
         updateData['restaurant_limit'] = limit;
       }
@@ -460,7 +466,9 @@ class SettingsController extends AsyncNotifier<SettingsState> {
 
   Future<void> removeCategoryLimit(String category) async {
     try {
-      final currentMap = Map<String, int>.from(state.value?.categoryLimits ?? {});
+      final currentMap = Map<String, int>.from(
+        state.value?.categoryLimits ?? {},
+      );
       currentMap.remove(category);
 
       final docRef = FirebaseQueryHelper.firebaseFireStore
@@ -468,11 +476,11 @@ class SettingsController extends AsyncNotifier<SettingsState> {
           .doc(FirebaseConstants.settingsDocID);
 
       try {
-        await docRef.update({
-          'category_limits.$category': FieldValue.delete(),
-        });
+        await docRef.update({'category_limits.$category': FieldValue.delete()});
       } catch (_) {
-        await docRef.set({'category_limits': currentMap}, SetOptions(merge: true));
+        await docRef.set({
+          'category_limits': currentMap,
+        }, SetOptions(merge: true));
       }
 
       final prefs = await SharedPreferences.getInstance();

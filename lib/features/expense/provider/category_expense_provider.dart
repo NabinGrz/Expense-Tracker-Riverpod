@@ -3,8 +3,9 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../../models/expense_model.dart';
 
-final categoryExpenseProvider =
-    ChangeNotifierProvider.autoDispose((ref) => CategoryExpenseNotifier());
+final categoryExpenseProvider = ChangeNotifierProvider.autoDispose(
+  (ref) => CategoryExpenseNotifier(),
+);
 
 class CategoryExpenseNotifier extends ChangeNotifier {
   List<Expense> sortedExpenseData = [];

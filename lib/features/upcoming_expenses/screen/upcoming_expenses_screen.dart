@@ -36,8 +36,9 @@ class _UpcomingExpensesScreenState extends State<UpcomingExpensesScreen> {
 
   void _showCompleteDialog(UpcomingExpense expense) {
     HapticFeedback.selectionClick();
-    final amountController =
-        TextEditingController(text: expense.amount.toString());
+    final amountController = TextEditingController(
+      text: expense.amount.toString(),
+    );
 
     showDialog(
       context: context,
@@ -109,8 +110,9 @@ class _UpcomingExpensesScreenState extends State<UpcomingExpensesScreen> {
       builder: (context) {
         final isDark = Theme.of(context).brightness == Brightness.dark;
         return AlertDialog(
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
           backgroundColor: Theme.of(context).cardColor,
           title: Text(
             'Delete Note?',
@@ -151,7 +153,10 @@ class _UpcomingExpensesScreenState extends State<UpcomingExpensesScreen> {
               },
               child: const Text(
                 'Delete',
-                style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                style: TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
           ],
@@ -167,13 +172,17 @@ class _UpcomingExpensesScreenState extends State<UpcomingExpensesScreen> {
       builder: (context) {
         final isDark = Theme.of(context).brightness == Brightness.dark;
         return AlertDialog(
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
           backgroundColor: Theme.of(context).cardColor,
           title: Row(
             children: [
-              const Icon(Icons.warning_amber_rounded,
-                  color: Colors.redAccent, size: 24),
+              const Icon(
+                Icons.warning_amber_rounded,
+                color: Colors.redAccent,
+                size: 24,
+              ),
               8.wGap,
               Text(
                 'Clear All Notes',
@@ -215,7 +224,10 @@ class _UpcomingExpensesScreenState extends State<UpcomingExpensesScreen> {
               },
               child: const Text(
                 'Clear All',
-                style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                style: TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
           ],
@@ -261,10 +273,7 @@ class _UpcomingExpensesScreenState extends State<UpcomingExpensesScreen> {
         icon: const Icon(Icons.add, color: Colors.white),
         label: const Text(
           'Add Note',
-          style: TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
         ),
       ),
       body: StreamBuilder<List<UpcomingExpense>>(
@@ -294,10 +303,7 @@ class _UpcomingExpensesScreenState extends State<UpcomingExpensesScreen> {
                     gradient: const LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
-                      colors: [
-                        Color(0xff4F46E5),
-                        Color(0xff312E81),
-                      ],
+                      colors: [Color(0xff4F46E5), Color(0xff312E81)],
                     ),
                     borderRadius: BorderRadius.circular(24),
                     image: const DecorationImage(
@@ -406,7 +412,9 @@ class _UpcomingExpensesScreenState extends State<UpcomingExpensesScreen> {
                         borderRadius: BorderRadius.circular(8),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 4),
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
                           child: Row(
                             children: [
                               const Icon(
@@ -437,7 +445,9 @@ class _UpcomingExpensesScreenState extends State<UpcomingExpensesScreen> {
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(
-                        vertical: 40, horizontal: 20),
+                      vertical: 40,
+                      horizontal: 20,
+                    ),
                     decoration: BoxDecoration(
                       color: isDark
                           ? const Color(0xff1E293B)
@@ -472,8 +482,7 @@ class _UpcomingExpensesScreenState extends State<UpcomingExpensesScreen> {
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 13,
-                            color:
-                                isDark ? Colors.grey[400] : Colors.grey[600],
+                            color: isDark ? Colors.grey[400] : Colors.grey[600],
                           ),
                         ),
                         20.hGap,
@@ -544,17 +553,10 @@ class _UpcomingExpensesScreenState extends State<UpcomingExpensesScreen> {
               padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                border: Border.all(
-                  color: AppColor.primary,
-                  width: 2,
-                ),
+                border: Border.all(color: AppColor.primary, width: 2),
                 color: AppColor.primary.withValues(alpha: 0.1),
               ),
-              child: Icon(
-                Icons.check,
-                size: 16,
-                color: AppColor.primary,
-              ),
+              child: Icon(Icons.check, size: 16, color: AppColor.primary),
             ),
             onPressed: () => _showCompleteDialog(item),
           ),
@@ -611,8 +613,9 @@ class _UpcomingExpensesScreenState extends State<UpcomingExpensesScreen> {
                         vertical: 2,
                       ),
                       decoration: BoxDecoration(
-                        color: item.category.getColorByCategory
-                            .withValues(alpha: 0.12),
+                        color: item.category.getColorByCategory.withValues(
+                          alpha: 0.12,
+                        ),
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(

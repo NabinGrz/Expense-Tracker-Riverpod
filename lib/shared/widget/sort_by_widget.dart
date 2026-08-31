@@ -44,13 +44,17 @@ class SortByWidget extends ConsumerWidget {
             Expanded(
               child: DropdownButtonHideUnderline(
                 child: DropdownButtonFormField(
-                  dropdownColor: isDark ? const Color(0xff1E293B) : Colors.white,
+                  dropdownColor: isDark
+                      ? const Color(0xff1E293B)
+                      : Colors.white,
                   hint: selectedSort == "None"
                       ? Text(
                           "Sort By",
                           style: TextStyle(
                             fontSize: 13,
-                            color: isDark ? Colors.grey[400] : const Color(0xff64748B),
+                            color: isDark
+                                ? Colors.grey[400]
+                                : const Color(0xff64748B),
                             fontWeight: FontWeight.w600,
                           ),
                         )

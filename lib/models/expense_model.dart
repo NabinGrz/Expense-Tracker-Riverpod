@@ -10,15 +10,16 @@ class Expense {
   final int amount;
   final bool isCash;
 
-  Expense(
-      {required this.id,
-      this.docId,
-      required this.name,
-      required this.category,
-      required this.createAt,
-      required this.updatedAt,
-      required this.amount,
-      required this.isCash});
+  Expense({
+    required this.id,
+    this.docId,
+    required this.name,
+    required this.category,
+    required this.createAt,
+    required this.updatedAt,
+    required this.amount,
+    required this.isCash,
+  });
 
   Map<String, dynamic> toMap() {
     return <String, dynamic>{

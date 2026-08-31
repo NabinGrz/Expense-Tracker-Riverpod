@@ -7,15 +7,14 @@ class ExpenseEntity {
   final String? category;
   final bool? isCash;
 
-  ExpenseEntity({
-    this.name,
-    this.amount,
-    this.category,
-    this.isCash,
-  });
+  ExpenseEntity({this.name, this.amount, this.category, this.isCash});
 
-  ExpenseEntity copyWith(
-      {String? name, int? amount, String? category, bool? isCash}) {
+  ExpenseEntity copyWith({
+    String? name,
+    int? amount,
+    String? category,
+    bool? isCash,
+  }) {
     return ExpenseEntity(
       name: name ?? this.name,
       amount: amount ?? this.amount,

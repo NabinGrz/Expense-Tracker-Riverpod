@@ -14,7 +14,7 @@ class RemoteConfigService {
   final FirebaseRemoteConfig _remoteConfig;
 
   RemoteConfigService({FirebaseRemoteConfig? remoteConfig})
-      : _remoteConfig = remoteConfig ?? FirebaseRemoteConfig.instance;
+    : _remoteConfig = remoteConfig ?? FirebaseRemoteConfig.instance;
 
   static const Map<String, dynamic> _defaultValues = {
     RemoteConfigKeys.welcomeMessage: 'Welcome to Expense Tracker!',

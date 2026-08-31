@@ -40,7 +40,8 @@ class UpcomingExpense {
       docId: docId ?? map['docId'] as String?,
       name: (map['name'] ?? '') as String,
       category: (map['category'] ?? 'others') as String,
-      createdAt: (map['createdAt'] ?? DateTime.now().toIso8601String()) as String,
+      createdAt:
+          (map['createdAt'] ?? DateTime.now().toIso8601String()) as String,
       amount: (map['amount'] is num)
           ? (map['amount'] as num).toInt()
           : int.tryParse(map['amount']?.toString() ?? '0') ?? 0,
@@ -53,5 +54,7 @@ class UpcomingExpense {
 
   factory UpcomingExpense.fromJson(String source, [String? docId]) =>
       UpcomingExpense.fromMap(
-          json.decode(source) as Map<String, dynamic>, docId);
+        json.decode(source) as Map<String, dynamic>,
+        docId,
+      );
 }

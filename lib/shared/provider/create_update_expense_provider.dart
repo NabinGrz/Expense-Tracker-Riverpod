@@ -8,13 +8,13 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:rxdart/subjects.dart';
 import 'package:uuid/uuid.dart';
 
-final expenseProvider = ChangeNotifierProvider.autoDispose<ExpenseNotifier>(
-  (ref) {
-    final settingsState = ref.watch(settingsControllerProvider).value;
-    final defaultIsCash = settingsState?.defaultIsCash ?? true;
-    return ExpenseNotifier(defaultIsCash: defaultIsCash);
-  },
-);
+final expenseProvider = ChangeNotifierProvider.autoDispose<ExpenseNotifier>((
+  ref,
+) {
+  final settingsState = ref.watch(settingsControllerProvider).value;
+  final defaultIsCash = settingsState?.defaultIsCash ?? true;
+  return ExpenseNotifier(defaultIsCash: defaultIsCash);
+});
 
 class ExpenseNotifier extends ChangeNotifier {
   final bool defaultIsCash;
@@ -39,35 +39,46 @@ class ExpenseNotifier extends ChangeNotifier {
     expenseEntity;
   }
 
-  void addUpdateExpense(ExpenseEntity expense, bool isUpdate,
-      {required String docId,
-      required String cashAmount,
-      required String bankAmount,
-      int? previousExpenseAmount,
-      bool? isCashPreviously,
-      Expense? updatingExpense}) {
+  void addUpdateExpense(
+    ExpenseEntity expense,
+    bool isUpdate, {
+    required String docId,
+    required String cashAmount,
+    required String bankAmount,
+    int? previousExpenseAmount,
+    bool? isCashPreviously,
+    Expense? updatingExpense,
+  }) {
     final expenseData = Expense(
-        id: const Uuid().v4(),
-        name: expense.name!,
-        category: expenseEntity!.category!,
-        createAt:
-            isUpdate ? updatingExpense!.createAt : DateTime.now().toString(),
-        updatedAt: DateTime.now().toString(),
-        amount: expense.amount!,
-        isCash: expenseEntity?.isCash ?? false);
+      id: const Uuid().v4(),
+      name: expense.name!,
+      category: expenseEntity!.category!,
+      createAt: isUpdate
+          ? updatingExpense!.createAt
+          : DateTime.now().toString(),
+      updatedAt: DateTime.now().toString(),
+      amount: expense.amount!,
+      isCash: expenseEntity?.isCash ?? false,
+    );
     if (isUpdate) {
       if (isCashPreviously == expense.isCash) {
-        ExpenseQueryHelper.updateExpense(expenseData.toMap(), docId, cashAmount,
-            bankAmount, previousExpenseAmount);
+        ExpenseQueryHelper.updateExpense(
+          expenseData.toMap(),
+          docId,
+          cashAmount,
+          bankAmount,
+          previousExpenseAmount,
+        );
       } else {
         ExpenseQueryHelper.updateExpenseAmounWhenTypeChange(
-            newData: expenseData.toMap(),
-            id: docId,
-            isCash: expense.isCash ?? false,
-            oldAmount: previousExpenseAmount!.toString(),
-            newAmount: expense.amount!.toString(),
-            cashAmount: cashAmount,
-            bankAmount: bankAmount);
+          newData: expenseData.toMap(),
+          id: docId,
+          isCash: expense.isCash ?? false,
+          oldAmount: previousExpenseAmount!.toString(),
+          newAmount: expense.amount!.toString(),
+          cashAmount: cashAmount,
+          bankAmount: bankAmount,
+        );
       }
     } else {
       ExpenseQueryHelper.createExpense(expenseData, cashAmount, bankAmount);
@@ -92,13 +103,16 @@ class ExpenseNotifier extends ChangeNotifier {
         validAmount &&
         validCategory &&
         expenseData.isCash != null) {
-      addUpdateExpense(expenseData, isUpdate,
-          updatingExpense: updatingExpense,
-          docId: docId,
-          cashAmount: cashAmount,
-          bankAmount: bankAmount,
-          previousExpenseAmount: previousExpenseAmount,
-          isCashPreviously: isCashPreviously);
+      addUpdateExpense(
+        expenseData,
+        isUpdate,
+        updatingExpense: updatingExpense,
+        docId: docId,
+        cashAmount: cashAmount,
+        bankAmount: bankAmount,
+        previousExpenseAmount: previousExpenseAmount,
+        isCashPreviously: isCashPreviously,
+      );
       Navigator.pop(context);
     } else {
       if (!validName) {

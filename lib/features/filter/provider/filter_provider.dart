@@ -4,20 +4,16 @@ import 'package:rxdart/rxdart.dart';
 
 import '../../../models/expense_model.dart';
 
-final isAppBarCollapsed = StateProvider.autoDispose(
-  (ref) => false,
-);
+final isAppBarCollapsed = StateProvider.autoDispose((ref) => false);
 
-final selectedDateProvider = StateProvider.autoDispose(
-  (ref) => DateTime.now(),
-);
+final selectedDateProvider = StateProvider.autoDispose((ref) => DateTime.now());
 
 final filteredExpensesSubject = BehaviorSubject<List<Expense>?>();
 
 final dateRangeProvider =
     StateNotifierProvider.autoDispose<DateRangeNotifier, DateRangeModel>(
-  (ref) => DateRangeNotifier(),
-);
+      (ref) => DateRangeNotifier(),
+    );
 
 class DateRangeNotifier extends StateNotifier<DateRangeModel> {
   DateRangeNotifier() : super(DateRangeModel.initial());
@@ -37,20 +33,11 @@ class DateRangeModel {
 
   DateRangeModel({required this.from, required this.to});
 
-  DateRangeModel copyWith({
-    DateTime? from,
-    DateTime? to,
-  }) {
-    return DateRangeModel(
-      from: from ?? this.from,
-      to: to ?? this.to,
-    );
+  DateRangeModel copyWith({DateTime? from, DateTime? to}) {
+    return DateRangeModel(from: from ?? this.from, to: to ?? this.to);
   }
 
-  static DateRangeModel initial({
-    DateTime? from,
-    DateTime? to,
-  }) {
+  static DateRangeModel initial({DateTime? from, DateTime? to}) {
     return DateRangeModel(
       from: DateTime.now().subtract(const Duration(days: 30)),
       to: DateTime.now(),

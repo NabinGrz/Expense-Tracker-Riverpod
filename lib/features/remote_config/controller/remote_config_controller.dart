@@ -10,8 +10,8 @@ final remoteConfigServiceProvider = Provider<RemoteConfigService>((ref) {
 
 final remoteConfigControllerProvider =
     AsyncNotifierProvider<RemoteConfigController, RemoteConfigState>(
-  RemoteConfigController.new,
-);
+      RemoteConfigController.new,
+    );
 
 class RemoteConfigController extends AsyncNotifier<RemoteConfigState> {
   late final RemoteConfigService _service;
@@ -35,7 +35,9 @@ class RemoteConfigController extends AsyncNotifier<RemoteConfigState> {
     _realtimeSubscription?.cancel();
     _realtimeSubscription = _service.onConfigUpdated.listen(
       (update) async {
-        debugPrint('RemoteConfig Realtime update received: ${update.updatedKeys}');
+        debugPrint(
+          'RemoteConfig Realtime update received: ${update.updatedKeys}',
+        );
         await _service.activate();
         state = AsyncValue.data(_readCurrentState());
       },
@@ -49,8 +51,9 @@ class RemoteConfigController extends AsyncNotifier<RemoteConfigState> {
     return RemoteConfigState(
       welcomeMessage: _service.getString(RemoteConfigKeys.welcomeMessage),
       isMaintenanceMode: _service.getBool(RemoteConfigKeys.isMaintenanceMode),
-      announcementMessage:
-          _service.getString(RemoteConfigKeys.announcementMessage),
+      announcementMessage: _service.getString(
+        RemoteConfigKeys.announcementMessage,
+      ),
       showAnnouncement: _service.getBool(RemoteConfigKeys.showAnnouncement),
       minAppVersion: _service.getString(RemoteConfigKeys.minAppVersion),
       lastUpdated: DateTime.now(),

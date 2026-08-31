@@ -108,295 +108,291 @@ class _CreateUpdateDialogState extends ConsumerState<CreateUpdateDialog> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
-              children: [
-                _buildLabel("Expense Details"),
-                8.hGap,
-                TextFormField(
-                  controller: expenseNameController,
-                  autocorrect: false,
-                  enableSuggestions: false,
-                  keyboardType: TextInputType.text,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
-                  decoration: CustomInputDecoration.inputDecoration(
-                    hintText: "What was this for?",
-                    isDark: isDark,
-                  ),
-                  onChanged: (value) => controller.nameError.add(null),
+            children: [
+              _buildLabel("Expense Details"),
+              8.hGap,
+              TextFormField(
+                controller: expenseNameController,
+                autocorrect: false,
+                enableSuggestions: false,
+                keyboardType: TextInputType.text,
+                style: const TextStyle(fontWeight: FontWeight.w600),
+                decoration: CustomInputDecoration.inputDecoration(
+                  hintText: "What was this for?",
+                  isDark: isDark,
                 ),
-                StreamBuilder<String?>(
-                  stream: controller.nameError,
-                  builder: (context, snapshot) {
-                    if (!snapshot.hasData) return const SizedBox.shrink();
-                    return Padding(
-                      padding: const EdgeInsets.only(top: 4, left: 4),
-                      child: Text(
-                        "${snapshot.data}",
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: Color(0xffF95B51),
-                        ),
+                onChanged: (value) => controller.nameError.add(null),
+              ),
+              StreamBuilder<String?>(
+                stream: controller.nameError,
+                builder: (context, snapshot) {
+                  if (!snapshot.hasData) return const SizedBox.shrink();
+                  return Padding(
+                    padding: const EdgeInsets.only(top: 4, left: 4),
+                    child: Text(
+                      "${snapshot.data}",
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Color(0xffF95B51),
                       ),
-                    );
-                  },
+                    ),
+                  );
+                },
+              ),
+              16.hGap,
+              _buildLabel("Amount"),
+              8.hGap,
+              TextFormField(
+                controller: expenseAmountController,
+                autocorrect: false,
+                enableSuggestions: false,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
                 ),
-                16.hGap,
-                _buildLabel("Amount"),
-                8.hGap,
-                TextFormField(
-                  controller: expenseAmountController,
-                  autocorrect: false,
-                  enableSuggestions: false,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  style: const TextStyle(fontWeight: FontWeight.w600),
-                  decoration: CustomInputDecoration.inputDecoration(
-                    hintText: "Amount (Rs)",
-                    prefixIcon: const Icon(Icons.currency_rupee, size: 20),
-                    isDark: isDark,
-                  ),
-                  onChanged: (value) => controller.amountError.add(null),
+                style: const TextStyle(fontWeight: FontWeight.w600),
+                decoration: CustomInputDecoration.inputDecoration(
+                  hintText: "Amount (Rs)",
+                  prefixIcon: const Icon(Icons.currency_rupee, size: 20),
+                  isDark: isDark,
                 ),
-                StreamBuilder<String?>(
-                  stream: controller.amountError,
-                  builder: (context, snapshot) {
-                    if (!snapshot.hasData) return const SizedBox.shrink();
-                    return Padding(
-                      padding: const EdgeInsets.only(top: 4, left: 4),
-                      child: Text(
-                        "${snapshot.data}",
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: Color(0xffF95B51),
-                        ),
+                onChanged: (value) => controller.amountError.add(null),
+              ),
+              StreamBuilder<String?>(
+                stream: controller.amountError,
+                builder: (context, snapshot) {
+                  if (!snapshot.hasData) return const SizedBox.shrink();
+                  return Padding(
+                    padding: const EdgeInsets.only(top: 4, left: 4),
+                    child: Text(
+                      "${snapshot.data}",
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Color(0xffF95B51),
                       ),
-                    );
-                  },
-                ),
-                16.hGap,
-                _buildLabel("Category"),
-                8.hGap,
-                StreamBuilder(
-                  stream: ExpenseQueryHelper.getExpenseCategory(),
-                  builder: (context, snapshot) {
-                    final rawCategories =
-                        snapshot.data?.docs.first.data()['expense_type']
-                            as List?;
-                    final categoriesList =
-                        rawCategories != null
-                            ? List<String>.from(
-                              rawCategories.map((e) => e.toString()),
-                            )
-                            : <String>[];
-                    if (!categoriesList.contains('saving')) {
-                      categoriesList.add('saving');
-                    }
+                    ),
+                  );
+                },
+              ),
+              16.hGap,
+              _buildLabel("Category"),
+              8.hGap,
+              StreamBuilder(
+                stream: ExpenseQueryHelper.getExpenseCategory(),
+                builder: (context, snapshot) {
+                  final rawCategories =
+                      snapshot.data?.docs.first.data()['expense_type'] as List?;
+                  final categoriesList = rawCategories != null
+                      ? List<String>.from(
+                          rawCategories.map((e) => e.toString()),
+                        )
+                      : <String>[];
+                  if (!categoriesList.contains('saving')) {
+                    categoriesList.add('saving');
+                  }
 
-                    // Improved Category Selector
-                    return Container(
-                      height: 50,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(
-                          color: isDark
-                              ? Colors.grey[700]!
-                              : const Color(0xffE5E7EB),
-                        ),
+                  // Improved Category Selector
+                  return Container(
+                    height: 50,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
                         color: isDark
-                            ? const Color(0xff333333)
-                            : const Color(0xffF9FAFB),
+                            ? Colors.grey[700]!
+                            : const Color(0xffE5E7EB),
                       ),
-                      child: DropdownButtonHideUnderline(
-                        child: DropdownButtonFormField(
-                          decoration: const InputDecoration(
-                            border: InputBorder.none,
-                            contentPadding: EdgeInsets.symmetric(
-                              horizontal: 16,
-                            ),
-                          ),
-                          hint: Text(
-                            "Select Category",
-                            style: TextStyle(
-                              color: isDark
-                                  ? Colors.grey[500]
-                                  : const Color(0xff9CA3AF),
-                              fontSize: 14,
-                            ),
-                          ),
-                          icon: Icon(
-                            Icons.keyboard_arrow_down_rounded,
-                            color: isDark ? Colors.grey[400] : Colors.grey,
-                          ),
-                          dropdownColor: theme.cardColor,
-                          initialValue: watch.expenseEntity?.category,
-                          items: categoriesList.map((e) {
-                            return DropdownMenuItem(
-                              value: e,
-                              child: Row(
-                                children: [
-                                  Image.asset(
-                                    e.toString().getIconPathByCategory,
-                                    height: 24,
-                                    width: 24,
-                                  ),
-                                  12.wGap,
-                                  Text(
-                                    e.capitalize(),
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w600,
-                                      color: isDark
-                                          ? Colors.white
-                                          : Colors.black87,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            );
-                          }).toList(),
-                          onChanged: (val) {
-                            controller.categoryError.add(null);
-                            controller.onSelectCategory(val.toString());
-                          },
+                      color: isDark
+                          ? const Color(0xff333333)
+                          : const Color(0xffF9FAFB),
+                    ),
+                    child: DropdownButtonHideUnderline(
+                      child: DropdownButtonFormField(
+                        decoration: const InputDecoration(
+                          border: InputBorder.none,
+                          contentPadding: EdgeInsets.symmetric(horizontal: 16),
                         ),
-                      ),
-                    );
-                  },
-                ),
-                StreamBuilder<String?>(
-                  stream: controller.categoryError,
-                  builder: (context, snapshot) {
-                    if (!snapshot.hasData) return const SizedBox.shrink();
-                    return Padding(
-                      padding: const EdgeInsets.only(top: 4, left: 4),
-                      child: Text(
-                        "${snapshot.data}",
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: Color(0xffF95B51),
+                        hint: Text(
+                          "Select Category",
+                          style: TextStyle(
+                            color: isDark
+                                ? Colors.grey[500]
+                                : const Color(0xff9CA3AF),
+                            fontSize: 14,
+                          ),
                         ),
-                      ),
-                    );
-                  },
-                ),
-                16.hGap,
-                _buildLabel("Payment Method"),
-                8.hGap,
-                Row(
-                  children: [
-                    Expanded(
-                      child: GestureDetector(
-                        onTap: () {
-                          setState(() {
-                            controller.updateIsCash(true);
-                          });
+                        icon: Icon(
+                          Icons.keyboard_arrow_down_rounded,
+                          color: isDark ? Colors.grey[400] : Colors.grey,
+                        ),
+                        dropdownColor: theme.cardColor,
+                        initialValue: watch.expenseEntity?.category,
+                        items: categoriesList.map((e) {
+                          return DropdownMenuItem(
+                            value: e,
+                            child: Row(
+                              children: [
+                                Image.asset(
+                                  e.toString().getIconPathByCategory,
+                                  height: 24,
+                                  width: 24,
+                                ),
+                                12.wGap,
+                                Text(
+                                  e.capitalize(),
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                    color: isDark
+                                        ? Colors.white
+                                        : Colors.black87,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        }).toList(),
+                        onChanged: (val) {
+                          controller.categoryError.add(null);
+                          controller.onSelectCategory(val.toString());
                         },
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          decoration: BoxDecoration(
+                      ),
+                    ),
+                  );
+                },
+              ),
+              StreamBuilder<String?>(
+                stream: controller.categoryError,
+                builder: (context, snapshot) {
+                  if (!snapshot.hasData) return const SizedBox.shrink();
+                  return Padding(
+                    padding: const EdgeInsets.only(top: 4, left: 4),
+                    child: Text(
+                      "${snapshot.data}",
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Color(0xffF95B51),
+                      ),
+                    ),
+                  );
+                },
+              ),
+              16.hGap,
+              _buildLabel("Payment Method"),
+              8.hGap,
+              Row(
+                children: [
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: () {
+                        setState(() {
+                          controller.updateIsCash(true);
+                        });
+                      },
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        decoration: BoxDecoration(
+                          color: watch.expenseEntity?.isCash == true
+                              ? AppColor.primary.withValues(alpha: 0.12)
+                              : (isDark
+                                    ? const Color(0xff333333)
+                                    : const Color(0xffF9FAFB)),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
                             color: watch.expenseEntity?.isCash == true
-                                ? AppColor.primary.withValues(alpha: 0.12)
+                                ? AppColor.primary
                                 : (isDark
-                                      ? const Color(0xff333333)
-                                      : const Color(0xffF9FAFB)),
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(
-                              color: watch.expenseEntity?.isCash == true
-                                  ? AppColor.primary
-                                  : (isDark
-                                        ? Colors.grey[700]!
-                                        : const Color(0xffE5E7EB)),
-                              width: watch.expenseEntity?.isCash == true
-                                  ? 1.5
-                                  : 1.0,
+                                      ? Colors.grey[700]!
+                                      : const Color(0xffE5E7EB)),
+                            width: watch.expenseEntity?.isCash == true
+                                ? 1.5
+                                : 1.0,
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Image.asset(
+                              "assets/images/dollar.png",
+                              height: 18,
+                              width: 18,
                             ),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Image.asset(
-                                "assets/images/dollar.png",
-                                height: 18,
-                                width: 18,
+                            8.wGap,
+                            Text(
+                              "Cash",
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.bold,
+                                color: watch.expenseEntity?.isCash == true
+                                    ? AppColor.primary
+                                    : (isDark
+                                          ? Colors.grey[300]
+                                          : Colors.grey[800]),
                               ),
-                              8.wGap,
-                              Text(
-                                "Cash",
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.bold,
-                                  color: watch.expenseEntity?.isCash == true
-                                      ? AppColor.primary
-                                      : (isDark
-                                            ? Colors.grey[300]
-                                            : Colors.grey[800]),
-                                ),
-                              ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
-                    12.wGap,
-                    Expanded(
-                      child: GestureDetector(
-                        onTap: () {
-                          setState(() {
-                            controller.updateIsCash(false);
-                          });
-                        },
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          decoration: BoxDecoration(
+                  ),
+                  12.wGap,
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: () {
+                        setState(() {
+                          controller.updateIsCash(false);
+                        });
+                      },
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        decoration: BoxDecoration(
+                          color: watch.expenseEntity?.isCash == false
+                              ? AppColor.primary.withValues(alpha: 0.12)
+                              : (isDark
+                                    ? const Color(0xff333333)
+                                    : const Color(0xffF9FAFB)),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
                             color: watch.expenseEntity?.isCash == false
-                                ? AppColor.primary.withValues(alpha: 0.12)
+                                ? AppColor.primary
                                 : (isDark
-                                      ? const Color(0xff333333)
-                                      : const Color(0xffF9FAFB)),
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(
-                              color: watch.expenseEntity?.isCash == false
-                                  ? AppColor.primary
-                                  : (isDark
-                                        ? Colors.grey[700]!
-                                        : const Color(0xffE5E7EB)),
-                              width: watch.expenseEntity?.isCash == false
-                                  ? 1.5
-                                  : 1.0,
+                                      ? Colors.grey[700]!
+                                      : const Color(0xffE5E7EB)),
+                            width: watch.expenseEntity?.isCash == false
+                                ? 1.5
+                                : 1.0,
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Image.asset(
+                              "assets/images/bank.png",
+                              height: 18,
+                              width: 18,
                             ),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Image.asset(
-                                "assets/images/bank.png",
-                                height: 18,
-                                width: 18,
+                            8.wGap,
+                            Text(
+                              "Bank",
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.bold,
+                                color: watch.expenseEntity?.isCash == false
+                                    ? AppColor.primary
+                                    : (isDark
+                                          ? Colors.grey[300]
+                                          : Colors.grey[800]),
                               ),
-                              8.wGap,
-                              Text(
-                                "Bank",
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.bold,
-                                  color: watch.expenseEntity?.isCash == false
-                                      ? AppColor.primary
-                                      : (isDark
-                                            ? Colors.grey[300]
-                                            : Colors.grey[800]),
-                                ),
-                              ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
-                  ],
-                ),
-              ],
-            ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         );
       },
     );

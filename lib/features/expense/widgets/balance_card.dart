@@ -72,7 +72,6 @@ class _BalanceCardState extends ConsumerState<BalanceCard>
     await prefs.setBool('is_bank_obscured', newValue);
   }
 
-
   @override
   Widget build(BuildContext context) {
     return StreamBuilder(
@@ -106,8 +105,11 @@ class _BalanceCardState extends ConsumerState<BalanceCard>
             ),
             boxShadow: [
               BoxShadow(
-                color: (isLowBalance ? const Color(0xffBE123C) : const Color(0xff115E59))
-                    .withValues(alpha: 0.35),
+                color:
+                    (isLowBalance
+                            ? const Color(0xffBE123C)
+                            : const Color(0xff115E59))
+                        .withValues(alpha: 0.35),
                 spreadRadius: -4,
                 offset: const Offset(0, 10),
                 blurRadius: 20,
@@ -118,7 +120,10 @@ class _BalanceCardState extends ConsumerState<BalanceCard>
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(12),
@@ -151,7 +156,9 @@ class _BalanceCardState extends ConsumerState<BalanceCard>
                           InkWell(
                             onTap: _toggleCashObscured,
                             child: Text(
-                              _isCashObscured ? "Rs xxx" : "Rs ${cash.toCurrency}",
+                              _isCashObscured
+                                  ? "Rs xxx"
+                                  : "Rs ${cash.toCurrency}",
                               style: const TextStyle(
                                 fontSize: 24,
                                 color: Colors.white,
@@ -197,7 +204,9 @@ class _BalanceCardState extends ConsumerState<BalanceCard>
                           InkWell(
                             onTap: _toggleBankObscured,
                             child: Text(
-                              _isBankObscured ? "Rs xxx" : "Rs ${bank.toCurrency}",
+                              _isBankObscured
+                                  ? "Rs xxx"
+                                  : "Rs ${bank.toCurrency}",
                               overflow: TextOverflow.clip,
                               style: const TextStyle(
                                 fontSize: 24,
@@ -254,13 +263,16 @@ class _BalanceCardState extends ConsumerState<BalanceCard>
                         return const Expanded(child: SizedBox());
                       }
                       final expenses = snapshot.data!.docs.map((doc) {
-                        final expense = Expense.fromJson(jsonEncode(doc.data()));
+                        final expense = Expense.fromJson(
+                          jsonEncode(doc.data()),
+                        );
                         expense.docId = doc.id;
                         return expense;
                       }).toList();
 
-                      final settings =
-                          ref.watch(settingsControllerProvider).value;
+                      final settings = ref
+                          .watch(settingsControllerProvider)
+                          .value;
                       final billingStartDay = settings?.billingStartDay ?? 7;
                       final billingEndDay = settings?.billingEndDay;
                       final cycle = ExpenseUtils.getNepaliBillingCycle(
@@ -268,20 +280,25 @@ class _BalanceCardState extends ConsumerState<BalanceCard>
                         endDay: billingEndDay,
                       );
 
-                      final total = expenses.where((element) {
-                        final expenseDateEnglish =
-                            DateTime.parse(element.createAt);
-                        final expenseDateNepali =
-                            expenseDateEnglish.toNepaliDateTime();
-                        final isWithinCycle =
-                            expenseDateNepali.compareTo(cycle.start) >= 0 &&
+                      final total = expenses
+                          .where((element) {
+                            final expenseDateEnglish = DateTime.parse(
+                              element.createAt,
+                            );
+                            final expenseDateNepali = expenseDateEnglish
+                                .toNepaliDateTime();
+                            final isWithinCycle =
+                                expenseDateNepali.compareTo(cycle.start) >= 0 &&
                                 expenseDateNepali.compareTo(cycle.end) < 0;
-                        final category =
-                            element.category.toLowerCase().trim();
-                        final isSaving =
-                            category == 'saving' || category == 'savings';
-                        return isWithinCycle && !isSaving;
-                      }).map((e) => e.amount).sum();
+                            final category = element.category
+                                .toLowerCase()
+                                .trim();
+                            final isSaving =
+                                category == 'saving' || category == 'savings';
+                            return isWithinCycle && !isSaving;
+                          })
+                          .map((e) => e.amount)
+                          .sum();
 
                       return Expanded(
                         child: Row(

@@ -79,16 +79,26 @@ class _CategoryExclusionCalculatorDialogState
     }
 
     final sortedCategories = categoryTotals.keys.toList()
-      ..sort((a, b) => (categoryTotals[b] ?? 0).compareTo(categoryTotals[a] ?? 0));
+      ..sort(
+        (a, b) => (categoryTotals[b] ?? 0).compareTo(categoryTotals[a] ?? 0),
+      );
 
-    final totalExpense = categoryTotals.values.fold<int>(0, (sum, val) => sum + val);
+    final totalExpense = categoryTotals.values.fold<int>(
+      0,
+      (sum, val) => sum + val,
+    );
 
     final excludedAmount = sortedCategories
         .where((cat) => _excludedCategories.contains(cat))
         .fold<int>(0, (sum, cat) => sum + (categoryTotals[cat] ?? 0));
 
-    final frequentAmount = (totalExpense - excludedAmount).clamp(0, totalExpense);
-    final frequentPercent = totalExpense > 0 ? (frequentAmount / totalExpense) : 0.0;
+    final frequentAmount = (totalExpense - excludedAmount).clamp(
+      0,
+      totalExpense,
+    );
+    final frequentPercent = totalExpense > 0
+        ? (frequentAmount / totalExpense)
+        : 0.0;
 
     return Dialog(
       insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
@@ -152,7 +162,9 @@ class _CategoryExclusionCalculatorDialogState
                 ),
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
-                  color: isDark ? const Color(0xff334155) : const Color(0xffBBF7D0),
+                  color: isDark
+                      ? const Color(0xff334155)
+                      : const Color(0xffBBF7D0),
                 ),
               ),
               child: Column(
@@ -167,14 +179,22 @@ class _CategoryExclusionCalculatorDialogState
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 1.1,
-                          color: isDark ? Colors.greenAccent : const Color(0xff166534),
+                          color: isDark
+                              ? Colors.greenAccent
+                              : const Color(0xff166534),
                         ),
                       ),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
-                          color: (isDark ? Colors.greenAccent : const Color(0xff16A34A))
-                              .withValues(alpha: 0.15),
+                          color:
+                              (isDark
+                                      ? Colors.greenAccent
+                                      : const Color(0xff16A34A))
+                                  .withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Text(
@@ -182,7 +202,9 @@ class _CategoryExclusionCalculatorDialogState
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
-                            color: isDark ? Colors.greenAccent : const Color(0xff166534),
+                            color: isDark
+                                ? Colors.greenAccent
+                                : const Color(0xff166534),
                           ),
                         ),
                       ),
@@ -203,7 +225,9 @@ class _CategoryExclusionCalculatorDialogState
                     child: LinearProgressIndicator(
                       value: frequentPercent.clamp(0.0, 1.0),
                       minHeight: 6,
-                      backgroundColor: isDark ? Colors.grey[700] : const Color(0xffCBD5E1),
+                      backgroundColor: isDark
+                          ? Colors.grey[700]
+                          : const Color(0xffCBD5E1),
                       valueColor: AlwaysStoppedAnimation<Color>(
                         isDark ? Colors.greenAccent : const Color(0xff16A34A),
                       ),
@@ -220,7 +244,9 @@ class _CategoryExclusionCalculatorDialogState
                             'Total Spending',
                             style: TextStyle(
                               fontSize: 11,
-                              color: isDark ? Colors.grey[400] : Colors.grey[600],
+                              color: isDark
+                                  ? Colors.grey[400]
+                                  : Colors.grey[600],
                             ),
                           ),
                           Text(
@@ -240,7 +266,9 @@ class _CategoryExclusionCalculatorDialogState
                             'Excluded One-off',
                             style: TextStyle(
                               fontSize: 11,
-                              color: isDark ? Colors.grey[400] : Colors.grey[600],
+                              color: isDark
+                                  ? Colors.grey[400]
+                                  : Colors.grey[600],
                             ),
                           ),
                           Text(
@@ -277,7 +305,10 @@ class _CategoryExclusionCalculatorDialogState
                 TextButton(
                   onPressed: _selectAll,
                   style: TextButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 2,
+                    ),
                     minimumSize: Size.zero,
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
@@ -323,18 +354,22 @@ class _CategoryExclusionCalculatorDialogState
                             decoration: BoxDecoration(
                               color: isExcluded
                                   ? (isDark
-                                      ? Colors.grey[900]?.withValues(alpha: 0.5)
-                                      : const Color(0xffF1F5F9))
+                                        ? Colors.grey[900]?.withValues(
+                                            alpha: 0.5,
+                                          )
+                                        : const Color(0xffF1F5F9))
                                   : (isDark
-                                      ? const Color(0xff1E293B)
-                                      : Colors.white),
+                                        ? const Color(0xff1E293B)
+                                        : Colors.white),
                               borderRadius: BorderRadius.circular(14),
                               border: Border.all(
                                 color: isExcluded
-                                    ? (isDark ? Colors.grey[800]! : Colors.grey[300]!)
+                                    ? (isDark
+                                          ? Colors.grey[800]!
+                                          : Colors.grey[300]!)
                                     : (isDark
-                                        ? const Color(0xff334155)
-                                        : const Color(0xffE2E8F0)),
+                                          ? const Color(0xff334155)
+                                          : const Color(0xffE2E8F0)),
                                 width: isExcluded ? 1.0 : 1.2,
                               ),
                             ),
@@ -351,7 +386,9 @@ class _CategoryExclusionCalculatorDialogState
                                         : AppColor.primary,
                                     border: Border.all(
                                       color: isExcluded
-                                          ? (isDark ? Colors.grey[600]! : Colors.grey[400]!)
+                                          ? (isDark
+                                                ? Colors.grey[600]!
+                                                : Colors.grey[400]!)
                                           : AppColor.primary,
                                       width: 2,
                                     ),
@@ -379,7 +416,8 @@ class _CategoryExclusionCalculatorDialogState
                                 // Category Name and Excluded Tag
                                 Expanded(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Text(
                                         cat.capitalize(),
@@ -387,8 +425,12 @@ class _CategoryExclusionCalculatorDialogState
                                           fontSize: 14,
                                           fontWeight: FontWeight.w600,
                                           color: isExcluded
-                                              ? (isDark ? Colors.grey[500] : Colors.grey[500])
-                                              : (isDark ? Colors.white : Colors.black87),
+                                              ? (isDark
+                                                    ? Colors.grey[500]
+                                                    : Colors.grey[500])
+                                              : (isDark
+                                                    ? Colors.white
+                                                    : Colors.black87),
                                           decoration: isExcluded
                                               ? TextDecoration.lineThrough
                                               : null,
@@ -414,8 +456,12 @@ class _CategoryExclusionCalculatorDialogState
                                     fontSize: 14,
                                     fontWeight: FontWeight.bold,
                                     color: isExcluded
-                                        ? (isDark ? Colors.grey[600] : Colors.grey[400])
-                                        : (isDark ? Colors.white : Colors.black87),
+                                        ? (isDark
+                                              ? Colors.grey[600]
+                                              : Colors.grey[400])
+                                        : (isDark
+                                              ? Colors.white
+                                              : Colors.black87),
                                   ),
                                 ),
                               ],

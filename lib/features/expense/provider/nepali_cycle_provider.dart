@@ -7,10 +7,7 @@ class NepaliCycleState {
   final int year;
   final int month; // 1 to 12
 
-  NepaliCycleState({
-    required this.year,
-    required this.month,
-  });
+  NepaliCycleState({required this.year, required this.month});
 
   DateRange getCycle(int startDay, [int? endDay]) {
     return ExpenseUtils.getNepaliBillingCycleForMonth(
@@ -27,15 +24,14 @@ class NepaliCycleState {
   }
 
   bool isCurrent(int startDay, [int? endDay]) {
-    final currentCycle =
-        ExpenseUtils.getNepaliBillingCycle(startDay: startDay, endDay: endDay);
+    final currentCycle = ExpenseUtils.getNepaliBillingCycle(
+      startDay: startDay,
+      endDay: endDay,
+    );
     return currentCycle.start.year == year && currentCycle.start.month == month;
   }
 
-  NepaliCycleState copyWith({
-    int? year,
-    int? month,
-  }) {
+  NepaliCycleState copyWith({int? year, int? month}) {
     return NepaliCycleState(
       year: year ?? this.year,
       month: month ?? this.month,
@@ -45,18 +41,20 @@ class NepaliCycleState {
 
 final nepaliCycleProvider =
     StateNotifierProvider<NepaliCycleNotifier, NepaliCycleState>((ref) {
-  final settings = ref.watch(settingsControllerProvider).value;
-  final startDay = settings?.billingStartDay ?? 7;
-  final endDay = settings?.billingEndDay;
-  final defaultCycle =
-      ExpenseUtils.getNepaliBillingCycle(startDay: startDay, endDay: endDay);
-  return NepaliCycleNotifier(
-    NepaliCycleState(
-      year: defaultCycle.start.year,
-      month: defaultCycle.start.month,
-    ),
-  );
-});
+      final settings = ref.watch(settingsControllerProvider).value;
+      final startDay = settings?.billingStartDay ?? 7;
+      final endDay = settings?.billingEndDay;
+      final defaultCycle = ExpenseUtils.getNepaliBillingCycle(
+        startDay: startDay,
+        endDay: endDay,
+      );
+      return NepaliCycleNotifier(
+        NepaliCycleState(
+          year: defaultCycle.start.year,
+          month: defaultCycle.start.month,
+        ),
+      );
+    });
 
 class NepaliCycleNotifier extends StateNotifier<NepaliCycleState> {
   NepaliCycleNotifier(super.initialState);
@@ -82,8 +80,10 @@ class NepaliCycleNotifier extends StateNotifier<NepaliCycleState> {
   }
 
   void resetToCurrent(int startDay, [int? endDay]) {
-    final currentCycle =
-        ExpenseUtils.getNepaliBillingCycle(startDay: startDay, endDay: endDay);
+    final currentCycle = ExpenseUtils.getNepaliBillingCycle(
+      startDay: startDay,
+      endDay: endDay,
+    );
     state = NepaliCycleState(
       year: currentCycle.start.year,
       month: currentCycle.start.month,

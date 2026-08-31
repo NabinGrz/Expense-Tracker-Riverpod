@@ -1,3 +1,4 @@
+import 'package:expense_tracker_flutter/features/chat/screen/expense_chat_screen.dart';
 import 'package:expense_tracker_flutter/features/filter/widgets/filter_type_widget.dart';
 import 'package:expense_tracker_flutter/features/settings/screen/settings_screen.dart';
 import 'package:flutter/cupertino.dart';
@@ -21,6 +22,19 @@ class SliverHomeAppBar extends StatelessWidget {
         ),
       ),
       actions: [
+        IconButton(
+          tooltip: "AI Expense Assistant",
+          splashRadius: 20,
+          onPressed: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const ExpenseChatScreen(),
+              ),
+            );
+          },
+          icon: const Icon(Icons.auto_awesome_rounded),
+        ),
         IconButton(
           onPressed: () {
             Navigator.push(

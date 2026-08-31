@@ -10,7 +10,8 @@ enum SelectedTab {
 
 final hometabProvider =
     StateNotifierProvider<HomeDateFilterNotifier, SelectedTab>(
-        (ref) => HomeDateFilterNotifier());
+      (ref) => HomeDateFilterNotifier(),
+    );
 
 class HomeDateFilterNotifier extends StateNotifier<SelectedTab> {
   HomeDateFilterNotifier() : super(SelectedTab.expense);
@@ -22,7 +23,8 @@ class HomeDateFilterNotifier extends StateNotifier<SelectedTab> {
 
 final filterScreentabProvider =
     StateNotifierProvider<FilterScreenDateFilterNotifier, SelectedTab>(
-        (ref) => FilterScreenDateFilterNotifier());
+      (ref) => FilterScreenDateFilterNotifier(),
+    );
 
 class FilterScreenDateFilterNotifier extends StateNotifier<SelectedTab> {
   FilterScreenDateFilterNotifier() : super(SelectedTab.expense);

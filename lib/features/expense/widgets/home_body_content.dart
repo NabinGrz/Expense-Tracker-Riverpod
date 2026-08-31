@@ -32,7 +32,8 @@ class HomeBodyContent extends ConsumerWidget {
         expenses = controller.dateWiseExpenses(expenses, snapshot, dateFilter);
 
         final isSearching = searchController.text.trim().isNotEmpty;
-        final isOverallEmpty = (originalExpenseList.isEmpty) && (expenses?.isEmpty == true);
+        final isOverallEmpty =
+            (originalExpenseList.isEmpty) && (expenses?.isEmpty == true);
 
         if (isOverallEmpty && !isSearching) {
           return const HomeEmptyState();

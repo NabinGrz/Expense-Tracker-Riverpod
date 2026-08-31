@@ -128,9 +128,7 @@ class _DateFilterRowState extends ConsumerState<DateFilterRow>
                 alignment: Alignment.center,
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 decoration: BoxDecoration(
-                  color: isSelected
-                      ? AppColor.primary
-                      : Colors.transparent,
+                  color: isSelected ? AppColor.primary : Colors.transparent,
                   borderRadius: BorderRadius.circular(12),
                   boxShadow: isSelected
                       ? [

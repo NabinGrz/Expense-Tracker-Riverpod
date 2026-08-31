@@ -28,8 +28,8 @@ if (flutterVersionName == null) {
 
 android {
     namespace = "com.example.expense_tracker_flutter"
-    compileSdk = 35
-    // ndkVersion = "25.1.8937393"
+    compileSdk = 36
+    ndkVersion = flutter.ndkVersion
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -38,6 +38,12 @@ android {
 
     kotlinOptions {
         jvmTarget = "17"
+    }
+
+    packaging {
+        jniLibs {
+            keepDebugSymbols += ['**/*.so']
+        }
     }
 
     defaultConfig {

@@ -13,8 +13,9 @@ enum SortBy {
   final String value;
 }
 
-final homeSortByProvider =
-    StateNotifierProvider<SortByNotifier, SortBy>((ref) => SortByNotifier());
+final homeSortByProvider = StateNotifierProvider<SortByNotifier, SortBy>(
+  (ref) => SortByNotifier(),
+);
 
 class SortByNotifier extends StateNotifier<SortBy> {
   SortByNotifier() : super(SortBy.none);
@@ -24,7 +25,8 @@ class SortByNotifier extends StateNotifier<SortBy> {
 
 final filterScreenSortByProvider =
     StateNotifierProvider<FilterScreenSortByNotifier, SortBy>(
-        (ref) => FilterScreenSortByNotifier());
+      (ref) => FilterScreenSortByNotifier(),
+    );
 
 class FilterScreenSortByNotifier extends StateNotifier<SortBy> {
   FilterScreenSortByNotifier() : super(SortBy.none);

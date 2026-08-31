@@ -30,9 +30,7 @@ class _TestScreenState extends State<TestScreen> {
               background: Column(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  const FlutterLogo(
-                    size: 70,
-                  ),
+                  const FlutterLogo(size: 70),
                   10.hGap,
                   const Text(
                     "Hello",
@@ -44,17 +42,12 @@ class _TestScreenState extends State<TestScreen> {
                   ),
                   const Text(
                     "Hello",
-                    style: TextStyle(
-                      fontSize: 18,
-                      color: Colors.white,
-                    ),
+                    style: TextStyle(fontSize: 18, color: Colors.white),
                   ),
                 ],
               ),
               centerTitle: false,
-              stretchModes: const [
-                StretchMode.zoomBackground,
-              ],
+              stretchModes: const [StretchMode.zoomBackground],
             ),
             // bottom: PreferredSize(
             //   preferredSize: Size(double.infinity, 72),
@@ -69,17 +62,13 @@ class _TestScreenState extends State<TestScreen> {
           ),
           // Floating
           SliverList(
-              delegate: SliverChildBuilderDelegate(
-            childCount: 60,
-            (context, index) {
-              return const Text(
-                "Hello",
-                style: TextStyle(
-                  fontSize: 20,
-                ),
-              );
-            },
-          ))
+            delegate: SliverChildBuilderDelegate(childCount: 60, (
+              context,
+              index,
+            ) {
+              return const Text("Hello", style: TextStyle(fontSize: 20));
+            }),
+          ),
         ],
       ),
     );

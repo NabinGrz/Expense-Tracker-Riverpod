@@ -15,21 +15,21 @@ class UpcomingExpenseHelper {
         .collection(FirebaseConstants.upcomingExpensesCollection)
         .snapshots()
         .map((snapshot) {
-      final items = snapshot.docs.map((doc) {
-        final data = doc.data();
-        final expense = UpcomingExpense.fromMap(data, doc.id);
-        expense.docId = doc.id;
-        return expense;
-      }).toList();
+          final items = snapshot.docs.map((doc) {
+            final data = doc.data();
+            final expense = UpcomingExpense.fromMap(data, doc.id);
+            expense.docId = doc.id;
+            return expense;
+          }).toList();
 
-      items.sort((a, b) {
-        final aDate = DateTime.tryParse(a.createdAt) ?? DateTime.now();
-        final bDate = DateTime.tryParse(b.createdAt) ?? DateTime.now();
-        return bDate.compareTo(aDate);
-      });
+          items.sort((a, b) {
+            final aDate = DateTime.tryParse(a.createdAt) ?? DateTime.now();
+            final bDate = DateTime.tryParse(b.createdAt) ?? DateTime.now();
+            return bDate.compareTo(aDate);
+          });
 
-      return items;
-    });
+          return items;
+        });
   }
 
   static Future<void> createUpcomingExpense(UpcomingExpense expense) async {
@@ -145,8 +145,9 @@ class UpcomingExpenseHelper {
 
   static Future<void> clearAllUpcomingExpenses() async {
     try {
-      final collectionRef = FirebaseQueryHelper.firebaseFireStore
-          .collection(FirebaseConstants.upcomingExpensesCollection);
+      final collectionRef = FirebaseQueryHelper.firebaseFireStore.collection(
+        FirebaseConstants.upcomingExpensesCollection,
+      );
 
       final snapshot = await collectionRef.get();
       if (snapshot.docs.isEmpty) {

@@ -6,10 +6,16 @@ extension DateExtension on DateTime {
 
   bool isDateInRange(DateTime startDate, DateTime endDate) {
     DateTime strippedDate = DateTime(year, month, day);
-    DateTime strippedStartDate =
-        DateTime(startDate.year, startDate.month, startDate.day);
-    DateTime strippedEndDate =
-        DateTime(endDate.year, endDate.month, endDate.day);
+    DateTime strippedStartDate = DateTime(
+      startDate.year,
+      startDate.month,
+      startDate.day,
+    );
+    DateTime strippedEndDate = DateTime(
+      endDate.year,
+      endDate.month,
+      endDate.day,
+    );
 
     return (strippedDate.isAtSameMomentAs(strippedStartDate) ||
             strippedDate.isAfter(strippedStartDate)) &&

@@ -23,7 +23,8 @@ class SearchNotifier extends ChangeNotifier {
       final category = (data['category'] as String? ?? '').toLowerCase();
 
       final matchesQuery =
-          activeSearchQuery.isEmpty || name.contains(activeSearchQuery.toLowerCase());
+          activeSearchQuery.isEmpty ||
+          name.contains(activeSearchQuery.toLowerCase());
       final matchesCategory =
           activeCategory == 'All' || category == activeCategory.toLowerCase();
 

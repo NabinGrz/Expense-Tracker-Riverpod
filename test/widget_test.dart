@@ -11,15 +11,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 void main() {
-  testWidgets('AddEditUpcomingDialog renders title and fields',
-      (WidgetTester tester) async {
+  testWidgets('AddEditUpcomingDialog renders title and fields', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(
       const ProviderScope(
-        child: MaterialApp(
-          home: Scaffold(
-            body: AddEditUpcomingDialog(),
-          ),
-        ),
+        child: MaterialApp(home: Scaffold(body: AddEditUpcomingDialog())),
       ),
     );
 

@@ -65,15 +65,21 @@ class ExpenseUtils {
     if (endDay != null) {
       if (endDay >= startDay) {
         // Same month (e.g. 1st to 30th)
-        final nextDay =
-            NepaliDateTime(year, month, endDay).add(const Duration(days: 1));
+        final nextDay = NepaliDateTime(
+          year,
+          month,
+          endDay,
+        ).add(const Duration(days: 1));
         return DateRange(start: start, end: nextDay);
       } else {
         // Spans across months (e.g. 7th of this month to 6th of next month)
         final nextMonth = month == 12 ? 1 : month + 1;
         final nextYear = month == 12 ? year + 1 : year;
-        final nextDay = NepaliDateTime(nextYear, nextMonth, endDay)
-            .add(const Duration(days: 1));
+        final nextDay = NepaliDateTime(
+          nextYear,
+          nextMonth,
+          endDay,
+        ).add(const Duration(days: 1));
         return DateRange(start: start, end: nextDay);
       }
     } else {

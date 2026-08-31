@@ -56,8 +56,12 @@ class SearchTextField extends StatelessWidget {
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
               color: isDark
-                  ? (hasText ? const Color(0xff3B82F6) : const Color(0xff334155))
-                  : (hasText ? const Color(0xff2563EB) : const Color(0xffE2E8F0)),
+                  ? (hasText
+                        ? const Color(0xff3B82F6)
+                        : const Color(0xff334155))
+                  : (hasText
+                        ? const Color(0xff2563EB)
+                        : const Color(0xffE2E8F0)),
               width: hasText ? 1.5 : 1.0,
             ),
             boxShadow: [
@@ -81,7 +85,9 @@ class SearchTextField extends StatelessWidget {
               hintStyle: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w500,
-                color: isDark ? const Color(0xff64748B) : const Color(0xff94A3B8),
+                color: isDark
+                    ? const Color(0xff64748B)
+                    : const Color(0xff94A3B8),
               ),
               prefixIcon: Padding(
                 padding: const EdgeInsets.only(left: 14, right: 10),
@@ -89,8 +95,12 @@ class SearchTextField extends StatelessWidget {
                   Icons.search_rounded,
                   size: 22,
                   color: isDark
-                      ? (hasText ? const Color(0xff60A5FA) : const Color(0xff64748B))
-                      : (hasText ? const Color(0xff2563EB) : const Color(0xff94A3B8)),
+                      ? (hasText
+                            ? const Color(0xff60A5FA)
+                            : const Color(0xff64748B))
+                      : (hasText
+                            ? const Color(0xff2563EB)
+                            : const Color(0xff94A3B8)),
                 ),
               ),
               prefixIconConstraints: const BoxConstraints(
@@ -127,9 +137,7 @@ class SearchTextField extends StatelessWidget {
                 minHeight: 36,
               ),
               border: InputBorder.none,
-              contentPadding: const EdgeInsets.symmetric(
-                vertical: 14,
-              ),
+              contentPadding: const EdgeInsets.symmetric(vertical: 14),
             ),
           ),
         );

@@ -17,7 +17,8 @@ class RemoteConfigAnnouncementBanner extends ConsumerWidget {
       error: (error, stackTrace) => const SizedBox.shrink(),
       data: (config) {
         final hasWelcome = config.welcomeMessage.trim().isNotEmpty;
-        final hasAnnouncement = config.showAnnouncement || config.announcementMessage.isNotEmpty;
+        final hasAnnouncement =
+            config.showAnnouncement || config.announcementMessage.isNotEmpty;
         final isMaintenance = config.isMaintenanceMode;
 
         // If no message/flag is active, return shrink
@@ -31,8 +32,8 @@ class RemoteConfigAnnouncementBanner extends ConsumerWidget {
 
         final message = isMaintenance
             ? (config.announcementMessage.isNotEmpty
-                ? config.announcementMessage
-                : 'Scheduled maintenance in progress.')
+                  ? config.announcementMessage
+                  : 'Scheduled maintenance in progress.')
             : (hasWelcome ? config.welcomeMessage : config.announcementMessage);
 
         return AnimatedContainer(
@@ -43,8 +44,8 @@ class RemoteConfigAnnouncementBanner extends ConsumerWidget {
             color: isMaintenance
                 ? (isDark ? const Color(0xff451a03) : const Color(0xfffef3c7))
                 : (isDark
-                    ? AppColor.darkSurfaceCard
-                    : AppColor.primary.withValues(alpha: 0.1)),
+                      ? AppColor.darkSurfaceCard
+                      : AppColor.primary.withValues(alpha: 0.1)),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color: isMaintenance
@@ -105,11 +106,11 @@ class RemoteConfigAnnouncementBanner extends ConsumerWidget {
                         fontWeight: FontWeight.w400,
                         color: isMaintenance
                             ? (isDark
-                                ? Colors.amber[100]?.withValues(alpha: 0.8)
-                                : Colors.amber[950])
+                                  ? Colors.amber[100]?.withValues(alpha: 0.8)
+                                  : Colors.amber[950])
                             : (isDark
-                                ? Colors.grey[300]
-                                : const Color(0xff475569)),
+                                  ? Colors.grey[300]
+                                  : const Color(0xff475569)),
                       ),
                     ),
                   ],

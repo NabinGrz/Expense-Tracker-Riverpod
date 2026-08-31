@@ -25,13 +25,14 @@ CupertinoActionSheet showFilterTypeBottomSheet(BuildContext context) {
         child: const Text("Specific Date"),
         onPressed: () {
           Navigator.pop(context);
-          Navigator.push(context, CupertinoSheetRoute(
-            builder: (context) {
-              return const FilterScreen(
-                isSpecificDate: true,
-              );
-            },
-          ));
+          Navigator.push(
+            context,
+            CupertinoSheetRoute(
+              builder: (context) {
+                return const FilterScreen(isSpecificDate: true);
+              },
+            ),
+          );
         },
       ),
       CupertinoActionSheetAction(
@@ -39,13 +40,14 @@ CupertinoActionSheet showFilterTypeBottomSheet(BuildContext context) {
         child: const Text("Date Range"),
         onPressed: () {
           Navigator.pop(context);
-          Navigator.push(context, CupertinoSheetRoute(
-            builder: (context) {
-              return const FilterScreen(
-                isSpecificDate: false,
-              );
-            },
-          ));
+          Navigator.push(
+            context,
+            CupertinoSheetRoute(
+              builder: (context) {
+                return const FilterScreen(isSpecificDate: false);
+              },
+            ),
+          );
         },
       ),
     ],

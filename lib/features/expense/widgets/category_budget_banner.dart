@@ -125,8 +125,12 @@ class _BannerUI extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final bgColor = isDark ? const Color(0xff2C0B0E) : const Color(0xffFFEBEE);
-    final textColor = isDark ? const Color(0xffEF9A9A) : const Color(0xffD32F2F);
-    final iconColor = isDark ? const Color(0xffEF5350) : const Color(0xffD32F2F);
+    final textColor = isDark
+        ? const Color(0xffEF9A9A)
+        : const Color(0xffD32F2F);
+    final iconColor = isDark
+        ? const Color(0xffEF5350)
+        : const Color(0xffD32F2F);
 
     return Container(
       margin: const EdgeInsets.only(left: 14, right: 14, top: 12),

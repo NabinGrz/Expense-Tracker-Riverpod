@@ -5,10 +5,11 @@ class HomeEntity {
   final DateFilter dateFilter;
   final int totalAmount;
   final List<Expense>? expenses;
-  HomeEntity(
-      {required this.expenses,
-      required this.dateFilter,
-      required this.totalAmount});
+  HomeEntity({
+    required this.expenses,
+    required this.dateFilter,
+    required this.totalAmount,
+  });
 
   HomeEntity copyWith({
     DateFilter? dateFilter,

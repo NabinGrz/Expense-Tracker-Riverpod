@@ -36,7 +36,8 @@ class _HomeExpenseListState extends ConsumerState<HomeExpenseList> {
             return x.compareTo(y);
           });
 
-        return (homeEntity.expenses == null || homeEntity.expenses?.isEmpty == true)
+        return (homeEntity.expenses == null ||
+                homeEntity.expenses?.isEmpty == true)
             ? const Padding(
                 padding: EdgeInsets.only(top: 40),
                 child: CustomEmptyState(

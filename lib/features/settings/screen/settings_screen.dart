@@ -4,11 +4,11 @@ import 'package:expense_tracker_flutter/extension/num_extension.dart';
 import 'package:expense_tracker_flutter/extension/sizebox_extension.dart';
 import 'package:expense_tracker_flutter/extension/string_extension.dart';
 import 'package:expense_tracker_flutter/features/expense/screen/salary_cycle_tracker_screen.dart';
+import 'package:expense_tracker_flutter/features/remote_config/controller/remote_config_controller.dart';
 import 'package:expense_tracker_flutter/features/savings/screen/savings_screen.dart';
 import 'package:expense_tracker_flutter/features/settings/controller/settings_controller.dart';
 import 'package:expense_tracker_flutter/features/settings/service/app_icon_service.dart';
 import 'package:expense_tracker_flutter/shared/widgets/custom_input_dialog.dart';
-import 'package:expense_tracker_flutter/features/remote_config/controller/remote_config_controller.dart';
 import 'package:expense_tracker_flutter/snackbar/snackbar.dart';
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -246,8 +246,9 @@ class SettingsScreen extends ConsumerWidget {
                             ),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.black
-                                    .withValues(alpha: isDark ? 0.4 : 0.15),
+                                color: Colors.black.withValues(
+                                  alpha: isDark ? 0.4 : 0.15,
+                                ),
                                 blurRadius: 6,
                                 offset: const Offset(0, 3),
                               ),
@@ -786,18 +787,18 @@ class SettingsScreen extends ConsumerWidget {
                           decoration: BoxDecoration(
                             color: isExcluded
                                 ? (isDark
-                                    ? Colors.orange.withValues(alpha: 0.15)
-                                    : const Color(0xffFFF7ED))
+                                      ? Colors.orange.withValues(alpha: 0.15)
+                                      : const Color(0xffFFF7ED))
                                 : (isDark
-                                    ? const Color(0xff1E293B)
-                                    : const Color(0xffF8FAFC)),
+                                      ? const Color(0xff1E293B)
+                                      : const Color(0xffF8FAFC)),
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
                               color: isExcluded
                                   ? Colors.orangeAccent
                                   : (isDark
-                                      ? const Color(0xff334155)
-                                      : const Color(0xffE2E8F0)),
+                                        ? const Color(0xff334155)
+                                        : const Color(0xffE2E8F0)),
                             ),
                           ),
                           child: Row(
@@ -817,8 +818,8 @@ class SettingsScreen extends ConsumerWidget {
                                     color: isExcluded
                                         ? Colors.orangeAccent
                                         : (isDark
-                                            ? Colors.white
-                                            : Colors.black87),
+                                              ? Colors.white
+                                              : Colors.black87),
                                   ),
                                 ),
                               ),
@@ -829,8 +830,8 @@ class SettingsScreen extends ConsumerWidget {
                                 color: isExcluded
                                     ? Colors.orangeAccent
                                     : (isDark
-                                        ? Colors.grey[500]
-                                        : Colors.grey[400]),
+                                          ? Colors.grey[500]
+                                          : Colors.grey[400]),
                                 size: 22,
                               ),
                             ],
@@ -1037,14 +1038,18 @@ class SettingsScreen extends ConsumerWidget {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 14),
                     decoration: BoxDecoration(
-                      color: isDark ? Colors.grey[800] : const Color(0xffF1F5F9),
+                      color: isDark
+                          ? Colors.grey[800]
+                          : const Color(0xffF1F5F9),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: DropdownButtonHideUnderline(
                       child: DropdownButton<String>(
                         value: selectedCategory,
                         isExpanded: true,
-                        dropdownColor: isDark ? const Color(0xff1E293B) : Colors.white,
+                        dropdownColor: isDark
+                            ? const Color(0xff1E293B)
+                            : Colors.white,
                         items: availableList.map((cat) {
                           return DropdownMenuItem(
                             value: cat,
@@ -1108,7 +1113,11 @@ class SettingsScreen extends ConsumerWidget {
   ) {
     Color selectedColor = Color(currentColorValue);
     final hexController = TextEditingController(
-      text: selectedColor.toARGB32().toRadixString(16).substring(2).toUpperCase(),
+      text: selectedColor
+          .toARGB32()
+          .toRadixString(16)
+          .substring(2)
+          .toUpperCase(),
     );
 
     final List<Color> swatchPalette = [
@@ -1182,7 +1191,10 @@ class SettingsScreen extends ConsumerWidget {
                           ),
                           decoration: CustomInputDecoration.inputDecoration(
                             hintText: "HEX (e.g. FF5722)",
-                            prefixIcon: const Icon(Icons.numbers_rounded, size: 20),
+                            prefixIcon: const Icon(
+                              Icons.numbers_rounded,
+                              size: 20,
+                            ),
                             isDark: isDark,
                           ).copyWith(counterText: ""),
                           onChanged: (val) {
@@ -1214,7 +1226,8 @@ class SettingsScreen extends ConsumerWidget {
                     spacing: 12,
                     runSpacing: 12,
                     children: swatchPalette.map((color) {
-                      final isSelected = selectedColor.toARGB32() == color.toARGB32();
+                      final isSelected =
+                          selectedColor.toARGB32() == color.toARGB32();
                       return GestureDetector(
                         onTap: () {
                           setState(() {
@@ -1299,7 +1312,11 @@ class _AppIconPickerState extends State<_AppIconPicker> {
 
   Future<void> _load() async {
     final current = await AppIconService.getCurrentIcon();
-    if (mounted) setState(() { _selected = current; _loading = false; });
+    if (mounted)
+      setState(() {
+        _selected = current;
+        _loading = false;
+      });
   }
 
   Future<void> _onSelect(AppIconOption option) async {
@@ -1342,9 +1359,7 @@ class _AppIconPickerState extends State<_AppIconPicker> {
                 border: Border.all(
                   color: isSelected
                       ? AppColor.primary
-                      : (widget.isDark
-                          ? Colors.grey[700]!
-                          : Colors.grey[200]!),
+                      : (widget.isDark ? Colors.grey[700]! : Colors.grey[200]!),
                   width: isSelected ? 2.5 : 1.5,
                 ),
                 color: isSelected
@@ -1367,13 +1382,14 @@ class _AppIconPickerState extends State<_AppIconPicker> {
                     option.label,
                     style: TextStyle(
                       fontSize: 12,
-                      fontWeight:
-                          isSelected ? FontWeight.w700 : FontWeight.w500,
+                      fontWeight: isSelected
+                          ? FontWeight.w700
+                          : FontWeight.w500,
                       color: isSelected
                           ? AppColor.primary
                           : (widget.isDark
-                              ? Colors.grey[300]
-                              : Colors.grey[700]),
+                                ? Colors.grey[300]
+                                : Colors.grey[700]),
                     ),
                   ),
                   4.hGap,

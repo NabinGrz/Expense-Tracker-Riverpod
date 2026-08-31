@@ -67,7 +67,9 @@ class HomeExpensesListContent extends ConsumerWidget {
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: isDark ? const Color(0xff94A3B8) : const Color(0xff64748B),
+                    color: isDark
+                        ? const Color(0xff94A3B8)
+                        : const Color(0xff64748B),
                   ),
                 ),
               ),

@@ -50,10 +50,9 @@ class _AddSavingDialogState extends State<AddSavingDialog> {
         final currentSavings = double.tryParse(currentSavingsStr) ?? 0.0;
         final newSavings = currentSavings + amount;
 
-        final formattedNewSavings =
-            newSavings == newSavings.toInt()
-                ? newSavings.toInt().toString()
-                : newSavings.toStringAsFixed(2);
+        final formattedNewSavings = newSavings == newSavings.toInt()
+            ? newSavings.toInt().toString()
+            : newSavings.toStringAsFixed(2);
 
         FirebaseQueryHelper.updateDocumentOfCollection(
           data: {"amount": formattedNewSavings},
@@ -119,10 +118,7 @@ class _AddSavingDialogState extends State<AddSavingDialog> {
               padding: const EdgeInsets.only(left: 4),
               child: Text(
                 amountError!,
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: Color(0xffF95B51),
-                ),
+                style: const TextStyle(fontSize: 12, color: Color(0xffF95B51)),
               ),
             ),
           ],

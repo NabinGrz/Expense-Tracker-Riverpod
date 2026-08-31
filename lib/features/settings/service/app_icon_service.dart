@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter_dynamic_icon/flutter_dynamic_icon.dart';
+import 'package:flutter_dynamic_icon_plus/flutter_dynamic_icon_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Available app icon options.
@@ -53,7 +53,7 @@ class AppIconService {
   /// Returns whether the device supports alternate icons.
   static Future<bool> get isSupported async {
     try {
-      return await FlutterDynamicIcon.supportsAlternateIcons;
+      return await FlutterDynamicIconPlus.supportsAlternateIcons;
     } catch (_) {
       return false;
     }
@@ -76,7 +76,9 @@ class AppIconService {
       final supported = await isSupported;
       if (!supported) return false;
 
-      await FlutterDynamicIcon.setAlternateIconName(option.iconName);
+      await FlutterDynamicIconPlus.setAlternateIconName(
+        iconName: option.iconName,
+      );
 
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_kPrefsKey, option.name);

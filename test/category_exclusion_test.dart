@@ -65,11 +65,16 @@ void main() {
           .where((e) => !excludedCategories.contains(e.category.toLowerCase()))
           .toList();
 
-      final frequentTotal =
-          frequentExpenses.fold<int>(0, (sum, e) => sum + e.amount);
+      final frequentTotal = frequentExpenses.fold<int>(
+        0,
+        (sum, e) => sum + e.amount,
+      );
       final excludedTotal = total - frequentTotal;
 
-      expect(frequentTotal, 9100); // groceries (3500) + daily lunch (600) + party dinner (5000)
+      expect(
+        frequentTotal,
+        9100,
+      ); // groceries (3500) + daily lunch (600) + party dinner (5000)
       expect(excludedTotal, 24000); // rent (20000) + utils (4000)
     });
 
@@ -82,8 +87,10 @@ void main() {
           .where((e) => !excludedExpenseIds.contains(e.docId ?? e.id))
           .toList();
 
-      final frequentTotal =
-          frequentExpenses.fold<int>(0, (sum, e) => sum + e.amount);
+      final frequentTotal = frequentExpenses.fold<int>(
+        0,
+        (sum, e) => sum + e.amount,
+      );
       final excludedTotal = total - frequentTotal;
 
       expect(frequentTotal, 28100); // 33100 - 5000
@@ -104,8 +111,10 @@ void main() {
             !excludedExpenseIds.contains(id);
       }).toList();
 
-      final frequentTotal =
-          frequentExpenses.fold<int>(0, (sum, e) => sum + e.amount);
+      final frequentTotal = frequentExpenses.fold<int>(
+        0,
+        (sum, e) => sum + e.amount,
+      );
       final excludedTotal = total - frequentTotal;
 
       // Frequent: groceries (3500) + daily lunch (600) = 4100

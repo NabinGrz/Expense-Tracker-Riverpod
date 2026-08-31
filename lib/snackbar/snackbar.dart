@@ -26,19 +26,20 @@ void showSnackBar({
   Color? textColor,
 }) {
   //Setting Colors based on type
-  final textColorToUse =
-      type == SnackBarTypes.Custom ? textColor : Colors.white;
+  final textColorToUse = type == SnackBarTypes.Custom
+      ? textColor
+      : Colors.white;
   final backgroundColorToUse = type == null
       ? Colors.green
       : type == SnackBarTypes.Custom
-          ? backgroundColor
-          : type == SnackBarTypes.Error
-              ? Colors.red
-              : type == SnackBarTypes.Warning
-                  ? Colors.amber
-                  : type == SnackBarTypes.Info
-                      ? Colors.blue
-                      : Colors.green;
+      ? backgroundColor
+      : type == SnackBarTypes.Error
+      ? Colors.red
+      : type == SnackBarTypes.Warning
+      ? Colors.amber
+      : type == SnackBarTypes.Info
+      ? Colors.blue
+      : Colors.green;
 
   final finalMessage =
       "$title${title.isEmpty || message.isEmpty ? '' : ': '}$message";
